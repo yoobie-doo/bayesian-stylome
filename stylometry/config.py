@@ -9,6 +9,8 @@ Valid chunk sets are the data/chunks_<name>/ folders, e.g. "original" or "ibnsin
 Outputs go to stylometry/pipeline_output/<chunk set>/<run name>/, so runs never overwrite each other.
 Set the run name with --run-name or RUN_NAME (default "default"); use the SAME run name for all
 four modules of one run, e.g. --run-name chunksplit_prefix.
+Set the train/test split with --split chunk|book or SPLIT (default "book").
+Duplicate books in Train (book split only): --duplicates drop|keep or DUPLICATES (default "drop").
 Paths are anchored to this file, so scripts work from any working directory.
 """
 import argparse
@@ -25,8 +27,31 @@ TREATISE_INPUT = PROJECT_ROOT / "stylometry" / "treatise_input"
 _parser = argparse.ArgumentParser(add_help=False)
 _parser.add_argument("--chunk-set", default=os.environ.get("CHUNK_SET", DEFAULT_CHUNK_SET))
 _parser.add_argument("--run-name", default=os.environ.get("RUN_NAME", "default"))
+_parser.add_argument("--split", choices=["chunk", "book"], default=os.environ.get("SPLIT", "book"))
+_parser.add_argument("--duplicates", choices=["drop", "keep"], default=os.environ.get("DUPLICATES", "drop"))
 _args = _parser.parse_known_args()[0]  # parse_known_args: safe inside Jupyter
-CHUNK_SET, RUN_NAME = _args.chunk_set, _args.run_name
+CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES = _args.chunk_set, _args.run_name, _args.split, _args.duplicates
+
+# Train/test split: "chunk" = old 80/20 shuffle of chunks (step-2 baseline);
+# "book" = splits/book_split.csv made by make_book_split.py (steps 3-4).
+# Duplicate books (duplicate_of in book_split.csv; book split only): held-out duplicates are always
+# dropped; Train duplicates are dropped too unless DUPLICATES=keep (ablation). Cal/Test are identical
+# either way.
+BOOK_SPLIT_PATH = PROJECT_ROOT / "stylometry" / "splits" / "book_split.csv"
+
+CANONICAL_AUTHORS = [
+    "AbuNasrFarabi",
+    "IbnCarabi",
+    "IbnWalidTurtushi",
+    "AbuTalibMakki",
+    "IbnCarabiIshbili",
+    "IbnYusufJuwayni",
+    "FakhrDinRazi",
+    "IbnHawazinQushayri",
+    "IkhwanSafa",
+    "Ghazali",
+    "IbnSina"
+]
 
 CHUNKS_DIR = DATA_DIR / f"chunks_{CHUNK_SET}"
 if not CHUNKS_DIR.is_dir():
@@ -34,4 +59,3 @@ if not CHUNKS_DIR.is_dir():
     raise SystemExit(f"Unknown chunk set '{CHUNK_SET}': {CHUNKS_DIR} not found. Available: {available}")
 
 PIPELINE_OUTPUT = PROJECT_ROOT / "stylometry" / "pipeline_output" / CHUNK_SET / RUN_NAME
-PIPELINE_OUTPUT.mkdir(parents=True, exist_ok=True)

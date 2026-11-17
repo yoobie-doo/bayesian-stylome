@@ -14,23 +14,11 @@ warnings.filterwarnings("ignore")
 # ==============================================================================
 # 1. CONFIGURATION & PATHS
 # ==============================================================================
-from config import CHUNK_SET, RUN_NAME, CHUNKS_DIR, STOPWORDS_PATH, PIPELINE_OUTPUT as OUTPUT_DIR
-print(f"Chunk set: {CHUNK_SET}, run: {RUN_NAME} ({CHUNKS_DIR}) -> outputs in {OUTPUT_DIR}")
-
-# Define your canonical authors. Adjust these strings to match your exact folder names.
-CANONICAL_AUTHORS = [
-    "AbuNasrFarabi",
-    "IbnCarabi",
-    "IbnWalidTurtushi",
-    "AbuTalibMakki",
-    "IbnCarabiIshbili",
-    "IbnYusufJuwayni",
-    "FakhrDinRazi",
-    "IbnHawazinQushayri",
-    "IkhwanSafa",
-    "Ghazali",
-    "IbnSina"
-]
+from config import (CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES, CHUNKS_DIR, STOPWORDS_PATH, BOOK_SPLIT_PATH,
+                    CANONICAL_AUTHORS, PIPELINE_OUTPUT as OUTPUT_DIR)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+print(f"Chunk set: {CHUNK_SET}, run: {RUN_NAME}, split: {SPLIT}"
+      + (f", duplicates: {DUPLICATES}" if SPLIT == "book" else "") + f" ({CHUNKS_DIR}) -> outputs in {OUTPUT_DIR}")
 
 
 # Madnun (disputed) authors: every Target_* folder in the chosen chunk set
@@ -85,6 +73,9 @@ splits = {
     "Ikhwan_All": {"texts": [], "pos_texts": [], "authors": [], "meta": []},
     "Madnun": {"texts": [], "pos_texts": [], "authors": [], "meta": []}
 }
+if SPLIT == "book":
+    # Calibration split (whole books, held out). Unused by Modules 2-3 until step 4.
+    splits["Cal_6"] = {"texts": [], "pos_texts": [], "authors": [], "meta": []}
 
 # Group canonical authors for deterministic 80/20 splitting
 author_chunks = {auth: [] for auth in CANONICAL_AUTHORS}
@@ -107,16 +98,38 @@ for chunk_path in chunk_files:
     elif author_name in CANONICAL_AUTHORS:
         author_chunks[author_name].append((txt, pos_txt, author_name, meta))
 
-# Deterministic 80/20 stratified split for canonical authors
+if SPLIT == "book":
+    # Book-level Train/Cal/Test from make_book_split.py; "gap", "purged" and "duplicate" chunks are dropped
+    book_split = pd.read_csv(BOOK_SPLIT_PATH, keep_default_na=False)
+    # Duplicate books: always dropped from Cal/Test; dropped from Train unless DUPLICATES=keep
+    is_dup = book_split.duplicate_of != ""
+    drop_dup = is_dup & ((book_split.side != "train") | (DUPLICATES == "drop"))
+    book_split.loc[drop_dup, "side"] = "duplicate"
+    print(f"Duplicate books: {book_split.loc[is_dup, 'book'].nunique()}; "
+          f"{(is_dup & ~drop_dup).sum()} duplicate chunks kept in Train, {drop_dup.sum()} dropped")
+    side_of = dict(zip(zip(book_split.author, book_split.book, book_split.chunk_id), book_split.side))
+    missing = [m["file_path"] for a in CANONICAL_AUTHORS for *_, m in author_chunks[a]
+               if (m["author"], m["book"], m["chunk_id"]) not in side_of]
+    assert not missing, f"{len(missing)} chunks missing from {BOOK_SPLIT_PATH}, e.g. {missing[:3]}"
+
+# Deterministic split for canonical authors
 np.random.seed(42)
 for auth in CANONICAL_AUTHORS:
     chunks = author_chunks[auth]
-    np.random.shuffle(chunks)
-    split_idx = int(len(chunks) * 0.8)
-    
-    train_chunks = chunks[:split_idx]
-    test_chunks = chunks[split_idx:]
-    
+    if SPLIT == "book":
+        side = lambda c: side_of[(c[3]["author"], c[3]["book"], c[3]["chunk_id"])]
+        train_chunks = [c for c in chunks if side(c) == "train"]
+        test_chunks = [c for c in chunks if side(c) == "test"]
+        for txt, pos, a, meta in (c for c in chunks if side(c) == "cal"):
+            splits["Cal_6"]["texts"].append(txt); splits["Cal_6"]["pos_texts"].append(pos)
+            splits["Cal_6"]["authors"].append(a); splits["Cal_6"]["meta"].append(meta)
+    else:
+        # Old chunk-level 80/20 shuffle (step-2 baseline)
+        np.random.shuffle(chunks)
+        split_idx = int(len(chunks) * 0.8)
+        train_chunks = chunks[:split_idx]
+        test_chunks = chunks[split_idx:]
+
     for txt, pos, a, meta in train_chunks:
         splits["Train_6"]["texts"].append(txt); splits["Train_6"]["pos_texts"].append(pos)
         splits["Train_6"]["authors"].append(a); splits["Train_6"]["meta"].append(meta)

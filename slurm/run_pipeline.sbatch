@@ -1,9 +1,14 @@
 #!/bin/bash
 # =============================================================================
-# STEP 2 (notes/next-steps.txt): baseline run of Modules 1-4 on both chunk sets
+# Run Modules 1-4 on both chunk sets (notes/next-steps.txt, steps 2 and 3)
 #
 # Submit from the project root:
-#     sbatch slurm/step2_baseline.sbatch
+#     sbatch slurm/run_pipeline.sbatch                                  # step 2 baseline
+#     SPLIT=book RUN_NAME=booksplit sbatch slurm/run_pipeline.sbatch    # step 3
+#     SPLIT=book DUPLICATES=keep RUN_NAME=booksplit_dupkept sbatch slurm/run_pipeline.sbatch
+#                                                   # ablation: duplicate books kept in Train
+#
+# Step 3 needs stylometry/splits/book_split.csv (python stylometry/make_book_split.py).
 #
 # Array task 0 = original, task 1 = ibnsina_fakhrdin, running in parallel.
 # Each task runs Modules 1-4 and then check_run.py on its own outputs.
@@ -15,7 +20,7 @@
 #
 # Before the first submit, edit the "EDIT THESE" block below.
 # =============================================================================
-#SBATCH --job-name=stylome-step2
+#SBATCH --job-name=stylome
 #SBATCH --array=0-1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
@@ -32,17 +37,19 @@ set -euo pipefail
 # module load python/3.11
 # source "$HOME/venvs/stylome/bin/activate"
 # conda activate stylome
+SPLIT="${SPLIT:-chunk}"                    # chunk = old 80/20 chunk shuffle (step 2); book = book-level (step 3)
+DUPLICATES="${DUPLICATES:-drop}"           # book split only: drop | keep duplicate books in Train (ablation)
 RUN_NAME="${RUN_NAME:-chunksplit_prefix}"   # label for this run (step 2c: "chunk-level split, pre-fix")
 OVERWRITE="${OVERWRITE:-0}"                # 1 = allow writing into an existing non-empty run folder
 # -----------------------------------------------------------------------------
 
 CHUNK_SETS=(original ibnsina_fakhrdin)
 export CHUNK_SET="${CHUNK_SETS[$SLURM_ARRAY_TASK_ID]}"
-export RUN_NAME
+export RUN_NAME SPLIT DUPLICATES
 
 PROJECT_ROOT="${SLURM_SUBMIT_DIR}"
 if [[ ! -f "${PROJECT_ROOT}/stylometry/config.py" ]]; then
-    echo "ERROR: submit from the project root (sbatch slurm/step2_baseline.sbatch)." >&2
+    echo "ERROR: submit from the project root (sbatch slurm/run_pipeline.sbatch)." >&2
     exit 1
 fi
 cd "${PROJECT_ROOT}/stylometry"
@@ -67,7 +74,7 @@ fi
 # Task 0 submits the cross-chunk-set comparison, to run after both tasks succeed
 if [[ "${SLURM_ARRAY_TASK_ID}" == "0" ]]; then
     sbatch --dependency=afterok:"${SLURM_ARRAY_JOB_ID}" --kill-on-invalid-dep=yes \
-        --job-name=stylome-step2-compare --time=00:30:00 --mem=8G --cpus-per-task=1 \
+        --job-name=stylome-compare --time=00:30:00 --mem=8G --cpus-per-task=1 \
         --output="${PROJECT_ROOT}/slurm/logs/%x_%j.out" \
         --export=ALL,RUN_NAME="${RUN_NAME}" \
         --wrap="cd '${PROJECT_ROOT}/stylometry' && python check_run.py --chunk-set original \
@@ -77,6 +84,7 @@ fi
 echo "=============================================================="
 echo "Chunk set : ${CHUNK_SET}"
 echo "Run name  : ${RUN_NAME}"
+echo "Split     : ${SPLIT}$([[ "${SPLIT}" == "book" ]] && echo ", duplicates ${DUPLICATES}")"
 echo "Outputs   : ${OUT_DIR}"
 echo "Job       : ${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID} on $(hostname), ${SLURM_CPUS_PER_TASK} CPUs"
 echo "Python    : $(command -v python) ($(python --version 2>&1))"
@@ -88,7 +96,11 @@ mkdir -p "${OUT_DIR}"
 {
     echo "chunk_set: ${CHUNK_SET}"
     echo "run_name: ${RUN_NAME}"
-    echo "split: chunk-level 80/20, seed 42 (pre-fix; see next-steps step 3)"
+    if [[ "${SPLIT}" == "book" ]]; then
+        echo "split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 $(md5sum "${PROJECT_ROOT}/stylometry/splits/book_split.csv" | cut -d' ' -f1)); Cal unused until step 4; duplicate books in Train: ${DUPLICATES}"
+    else
+        echo "split: chunk-level 80/20, seed 42 (pre-fix)"
+    fi
     echo "git_commit: $(git -C "${PROJECT_ROOT}" rev-parse HEAD 2>/dev/null || echo unknown)"
     if git_status="$(git -C "${PROJECT_ROOT}" status --porcelain --untracked-files=no 2>/dev/null)"; then
         echo "git_uncommitted_changes: $([[ -n "${git_status}" ]] && echo yes || echo no)"

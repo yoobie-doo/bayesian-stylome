@@ -173,8 +173,14 @@ def load_single_author_data(author_name):
     train_mask = train_authors == author_name
     test_mask = test_authors == author_name
     
-    X_author = vstack([X_train[train_mask], X_test[test_mask]])
-    
+    parts = [X_train[train_mask], X_test[test_mask]]
+    # Book-level split also holds out a calibration split; include it so controls use all chunks
+    if (PIPELINE_OUTPUT / "Cal_6_V7_all.npz").exists():
+        cal_authors = pd.read_csv(PIPELINE_OUTPUT / "Cal_6_authors.csv", header=None,
+                                  names=["author"])["author"].values
+        parts.append(load_npz(PIPELINE_OUTPUT / "Cal_6_V7_all.npz")[cal_authors == author_name])
+    X_author = vstack(parts)
+
     print(f"    {X_author.shape[0]} chunks")
     return X_author
 

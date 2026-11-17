@@ -6,7 +6,9 @@ Step 2b checks for one pipeline run (run after Modules 1-2, or after all four).
         --compare ibnsina_fakhrdin/chunksplit_prefix
 
 Checks:
-  1. All 35 matrices (5 splits x 7 views) exist and their row counts match the metadata.
+  1. All matrices (5 splits x 7 views, or 6 x 7 with Cal_6 for book-level runs) exist and their
+     row counts match the metadata. For book-level runs: no book spans Train/Cal/Test except
+     the block-split books.
   2. Base frequencies sum to 1 for every author x view.
   3. No alpha0 estimate sits at (within 1% of) the optimizer bounds or at the 100.0 fallback.
   4. With --compare <chunk set>/<run name>: all non-Madnun matrices and alpha0 values are identical
@@ -42,6 +44,11 @@ def check(ok, msg):
 
 print(f"Checking {PIPELINE_OUTPUT}")
 
+# Book-level runs also have a Cal_6 split (42 matrices instead of 35)
+if (PIPELINE_OUTPUT / "Cal_6_metadata.csv").exists():
+    SPLITS.insert(2, "Cal_6")
+n_expected = 7 * len(SPLITS)
+
 # 1. Matrices
 print("\n1. Sparse matrices")
 n_found = 0
@@ -59,7 +66,32 @@ for split in SPLITS:
             check(False, f"{path.name}: {X.shape[0]} rows but metadata has {n_rows}")
     if n_rows is not None:
         print(f"       {split}: {n_rows} chunks")
-check(n_found == 35, f"{n_found}/35 matrices present")
+check(n_found == n_expected, f"{n_found}/{n_expected} matrices present")
+
+# 1b. Book-level split: no book may appear in more than one of Train / Cal / Test
+sides = {s: PIPELINE_OUTPUT / f"{s}_metadata.csv" for s in ("Train_6", "Cal_6", "Test_6")}
+if all(p.exists() for p in sides.values()):
+    books = {s: set(zip(*pd.read_csv(p)[["author", "book"]].values.T)) for s, p in sides.items()}
+    # Block-split books legitimately span sides; they are listed in splits/book_split_books.csv
+    from config import BOOK_SPLIT_PATH
+    block = set()
+    books_csv = BOOK_SPLIT_PATH.with_name("book_split_books.csv")
+    if books_csv.exists():
+        b = pd.read_csv(books_csv)
+        block = set(zip(b.loc[b.assignment.str.startswith("block"), "author"],
+                        b.loc[b.assignment.str.startswith("block"), "book"]))
+    shared = ((books["Train_6"] & books["Test_6"]) | (books["Train_6"] & books["Cal_6"])
+              | (books["Cal_6"] & books["Test_6"])) - block
+    check(not shared, f"no book shared across Train/Cal/Test except {len(block)} block-split books"
+          + (f"; shared: {sorted(shared)}" if shared else ""))
+    # Duplicate books: never in Cal/Test; in Train only for DUPLICATES=keep runs
+    if books_csv.exists() and "duplicate_of" in b.columns:
+        dup = set(zip(b.loc[b.duplicate_of.notna(), "author"], b.loc[b.duplicate_of.notna(), "book"]))
+        held = (books["Cal_6"] | books["Test_6"]) & dup
+        check(not held, "no duplicate book in Cal/Test" + (f"; found: {sorted(held)}" if held else ""))
+        in_train = books["Train_6"] & dup
+        print(f"  INFO {len(in_train)}/{len(dup)} duplicate books in Train "
+              f"({'DUPLICATES=keep run' if in_train else 'duplicates dropped'})")
 
 # 2. Base frequencies
 print("\n2. Base frequencies")

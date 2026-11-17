@@ -1,0 +1,12 @@
+author,n_chunks,n_books,n_groups,n_train,n_cal,n_test,n_gap,n_purged,pct_train,pct_cal,pct_test,block_split,n_duplicate_books,n_duplicate_train_chunks,n_duplicate_heldout_chunks
+AbuNasrFarabi,514,9,8,362,50,102,0,0,70.4,9.7,19.8,False,1,16,0
+IbnCarabi,7573,7,7,5339,714,1486,5,29,70.5,9.4,19.6,True,0,0,0
+IbnWalidTurtushi,421,2,2,303,42,71,5,0,72.0,10.0,16.9,True,0,0,0
+AbuTalibMakki,1275,1,1,882,128,255,10,0,69.2,10.0,20.0,True,0,0,0
+IbnCarabiIshbili,4949,8,7,3501,449,984,5,10,70.7,9.1,19.9,True,0,0,0
+IbnYusufJuwayni,748,3,3,513,75,150,10,0,68.6,10.0,20.1,True,0,0,0
+FakhrDinRazi,14441,13,13,10109,1431,2859,0,42,70.0,9.9,19.8,False,1,0,265
+IbnHawazinQushayri,1740,4,4,1181,174,379,5,1,67.9,10.0,21.8,True,0,0,0
+IkhwanSafa,1894,5,5,1437,134,320,0,3,75.9,7.1,16.9,False,0,0,0
+Ghazali,7395,18,15,5175,737,1467,0,16,70.0,10.0,19.8,False,4,152,85
+IbnSina,6221,15,14,4350,622,1131,0,118,69.9,10.0,18.2,False,6,1567,307
