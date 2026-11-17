@@ -14,6 +14,9 @@ Checks:
   4. With --compare <chunk set>/<run name>: all non-Madnun matrices and alpha0 values are identical
      to the other run. The canonical folders are the same in both chunk sets, so they should be.
 Exits with status 1 if any check fails.
+Warnings (reported, but do not fail the run):
+  - the fitted temperature T (with or without Ikhwan) is at (within 1% of) its search bounds,
+    i.e. the optimum may lie outside the range Module 3 searches.
 
 Also writes two files into the run folder (step 8d):
   alpha0_summary.csv  one row per author x view: alpha0, at_bound, fallback
@@ -32,6 +35,7 @@ from scipy.sparse import load_npz
 
 from config import PIPELINE_OUTPUT, PROJECT_ROOT, CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES
 from dirichlet_multinomial import ALPHA0_BOUNDS
+from attribution_engine import TEMPERATURE_BOUNDS
 
 SPLITS = ["Train_6", "Test_6", "Train_5", "Ikhwan_All", "Madnun"]
 VIEWS = ["V1_char", "V2_stop", "V3_pos", "V4_stop_pos", "V5_stop_char", "V6_pos_char", "V7_all"]
@@ -43,11 +47,15 @@ parser.add_argument("--run-name")   # read by config.py
 parser.add_argument("--compare", help="other run as <chunk set>/<run name>")
 args = parser.parse_args()
 
-failures = []
+failures, warnings = [], []
 def check(ok, msg):
     print(("  OK   " if ok else "  FAIL ") + msg)
     if not ok:
         failures.append(msg)
+def warn_if(bad, msg_ok, msg_bad):
+    print(("  WARN " + msg_bad) if bad else ("  OK   " + msg_ok))
+    if bad:
+        warnings.append(msg_bad)
 
 print(f"Checking {PIPELINE_OUTPUT}")
 
@@ -139,6 +147,24 @@ if a0_path.exists():
 else:
     print("  SKIP estimated_alpha0.pkl not found (Module 2 not run yet)")
 
+# 3b. Temperature (Module 3)
+metrics_path = PIPELINE_OUTPUT / "test6_metrics.json"
+metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
+T_fitted = {"with_ikhwan": metrics.get("test6_6author", {}).get("optimal_temperature"),
+            "without_ikhwan": metrics.get("test6_5author", {}).get("optimal_temperature")}
+T_at_bound = {}
+print("\n3b. Temperature T")
+if metrics:
+    t_lo, t_hi = TEMPERATURE_BOUNDS
+    for label, T in T_fitted.items():
+        if T is None:
+            continue
+        T_at_bound[label] = bool(T <= t_lo * 1.01 or T >= t_hi * 0.99)
+        warn_if(T_at_bound[label], f"T {label} = {T:.3f}, inside bounds {TEMPERATURE_BOUNDS}",
+                f"T {label} = {T:.3f} is at the bound of {TEMPERATURE_BOUNDS}: the best T may lie outside it")
+else:
+    print("  SKIP test6_metrics.json not found (Module 3 not run yet)")
+
 # 4. Compare with another run
 if args.compare:
     other = PROJECT_ROOT / "stylometry" / "pipeline_output" / args.compare
@@ -160,8 +186,6 @@ if args.compare:
         check(not diff, "alpha0 identical" + (f"; differs: {sorted(diff)}" if diff else ""))
 
 # Run summary (8d): one readable file per run with settings, T, alpha0 and check results
-metrics_path = PIPELINE_OUTPUT / "test6_metrics.json"
-metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
 a0 = np.array(list(alpha0.values())) if alpha0 else None
 summary = {
     "run_folder": str(PIPELINE_OUTPUT.relative_to(PROJECT_ROOT)),
@@ -169,8 +193,7 @@ summary = {
     "chunk_set": CHUNK_SET, "run_name": RUN_NAME, "split": SPLIT,
     "duplicates": DUPLICATES if SPLIT == "book" else None,
     "chunks_per_split": chunks_per_split,
-    "temperature": {"with_ikhwan": metrics.get("test6_6author", {}).get("optimal_temperature"),
-                    "without_ikhwan": metrics.get("test6_5author", {}).get("optimal_temperature")}
+    "temperature": {**T_fitted, "bounds": list(TEMPERATURE_BOUNDS), "at_bound": T_at_bound}
                    if metrics else None,
     "alpha0": {"n": int(a0.size), "min": float(a0.min()), "median": float(np.median(a0)),
                "max": float(a0.max()), "bounds": list(ALPHA0_BOUNDS),
@@ -179,10 +202,12 @@ summary = {
     "compared_with": args.compare,
     "checks_passed": not failures,
     "failures": failures,
+    "warnings": warnings,
 }
 if PIPELINE_OUTPUT.is_dir():
     (PIPELINE_OUTPUT / "run_summary.json").write_text(json.dumps(summary, indent=2))
     print(f"\nWrote {PIPELINE_OUTPUT / 'run_summary.json'}")
 
-print(f"\n{'ALL CHECKS PASSED' if not failures else f'{len(failures)} CHECK(S) FAILED'}")
+print(f"\n{'ALL CHECKS PASSED' if not failures else f'{len(failures)} CHECK(S) FAILED'}"
+      + (f", {len(warnings)} WARNING(S)" if warnings else ""))
 sys.exit(1 if failures else 0)

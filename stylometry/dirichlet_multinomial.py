@@ -138,9 +138,15 @@ def load_test_data():
 #     # Return negative log-likelihood (for minimization)
 #     return -log_likelihood
 
-def compute_log_marginal_likelihood(alpha0, X_author, f):
+def compute_log_marginal_likelihood(alpha0, X_author, f, eps=0.0):
     """
     Numerically stable log-marginal likelihood using sparse operations.
+
+    eps is added to every alpha_i = alpha0 * f_i. Estimation uses eps = 0 (every feature seen in
+    an author's training chunks has f_i > 0). Validation on held-out chunks must use eps = EPSILON,
+    the same smoothing as the final profiles (construct_dirichlet_profile, Module 3): otherwise a
+    feature the author never used in training gives Gamma(0) = inf, and the whole author would get
+    the 1e10 penalty below instead of a real score.
     """
     X_csr = X_author.tocsr()
     C, V = X_csr.shape
@@ -152,7 +158,7 @@ def compute_log_marginal_likelihood(alpha0, X_author, f):
     term1 = gammaln(alpha0) - gammaln(N + alpha0)  # shape: (C,)
     
     # Term 2: Only compute for NON-ZERO entries (exploit sparsity)
-    alpha_f = alpha0 * f  # shape: (V,)
+    alpha_f = alpha0 * f + eps  # shape: (V,)
     log_gamma_alpha_f = gammaln(alpha_f)  # Precompute once
     
     term2 = np.zeros(C, dtype=np.float64)
@@ -267,7 +273,7 @@ def validate_on_test_set(alpha0_dict, base_freqs, test_matrices, test_authors):
             X_author_test = X_test[mask]
             f = base_freqs[author][view]
             alpha0_fixed = 100.0
-            loglik_fixed += compute_log_marginal_likelihood(alpha0_fixed, X_author_test, f)
+            loglik_fixed += compute_log_marginal_likelihood(alpha0_fixed, X_author_test, f, eps=EPSILON)
         
         # Test with estimated α₀
         loglik_estimated = 0.0
@@ -278,7 +284,7 @@ def validate_on_test_set(alpha0_dict, base_freqs, test_matrices, test_authors):
             X_author_test = X_test[mask]
             f = base_freqs[author][view]
             alpha0_est = alpha0_dict[(author, view)]
-            loglik_estimated += compute_log_marginal_likelihood(alpha0_est, X_author_test, f)
+            loglik_estimated += compute_log_marginal_likelihood(alpha0_est, X_author_test, f, eps=EPSILON)
         
         # Calculate improvement
         improvement = loglik_estimated - loglik_fixed

@@ -53,6 +53,10 @@ VIEW_NAMES = [
 # Can be overridden by entropy-based weighting from Test_6.
 DEFAULT_VIEW_WEIGHTS = {v: 1.0 / len(VIEW_NAMES) for v in VIEW_NAMES}
 
+# Search range for the temperature T, searched on a log10 scale (check_run.py warns if the fitted
+# T ends up at a bound). Widened from (0.1, 10.0), which the optimum exceeded.
+TEMPERATURE_BOUNDS = (0.01, 10_000.0)
+
 
 # ==============================================================================
 # DATA LOADING
@@ -192,6 +196,15 @@ def compute_view_posteriors(log_likelihoods):
     return np.exp(log_posteriors)
 
 
+def compute_view_log_posteriors(log_likelihoods):
+    """
+    Log-posteriors under a uniform prior, computed directly in log space.
+    Unlike np.log(compute_view_posteriors(...) + 1e-300), this does not clip very unlikely authors
+    at about -690, which matters once the posteriors are divided by a large temperature T.
+    """
+    return log_likelihoods - logsumexp(log_likelihoods, axis=1, keepdims=True)
+
+
 def fuse_views_multiview(chunk_log_posteriors_by_view, weights):
     """
     Log-linear pooling: combine posteriors from multiple views.
@@ -277,15 +290,17 @@ def compute_entropy(posterior):
     return -np.sum(p * np.log(p))
 
 
-def compute_bayes_factor(posterior):
+def compute_bayes_factor(log_posterior):
     """
-    Compute log Bayes Factor: log P(top) - P(runner-up).
+    Compute log Bayes Factor: log P(top) - log P(runner-up), from LOG posteriors
+    (normalised or not; the normaliser cancels). Working in logs keeps it finite when the
+    runner-up's probability underflows to 0.
     Also returns the top and runner-up author indices.
     """
-    sorted_idx = np.argsort(posterior)[::-1]
+    sorted_idx = np.argsort(log_posterior)[::-1]
     top_idx = sorted_idx[0]
     runner_up_idx = sorted_idx[1]
-    log_bf = np.log(posterior[top_idx]) - np.log(posterior[runner_up_idx])
+    log_bf = log_posterior[top_idx] - log_posterior[runner_up_idx]
     return log_bf, top_idx, runner_up_idx
 
 def optimize_and_apply_temperature(fused_log_posteriors, true_indices=None, T_opt=1.0):
@@ -298,14 +313,16 @@ def optimize_and_apply_temperature(fused_log_posteriors, true_indices=None, T_op
 
     # 1. Optimize T if true labels are provided (Validation set)
     if true_indices is not None:
-        def nll_objective(T):
-            scaled_log = fused_log_posteriors / T
+        def nll_objective(log10_T):
+            scaled_log = fused_log_posteriors / 10.0 ** log10_T
             log_norm = logsumexp(scaled_log, axis=1, keepdims=True)
             calibrated_log = scaled_log - log_norm
             return -np.mean(calibrated_log[np.arange(len(true_indices)), true_indices])
         
-        result = minimize_scalar(nll_objective, bounds=(0.1, 10.0), method='bounded')
-        T_opt = result.x
+        # Search log10(T): treats "2x too small" and "2x too large" alike over a wide range
+        result = minimize_scalar(nll_objective, method='bounded',
+                                 bounds=tuple(np.log10(TEMPERATURE_BOUNDS)))
+        T_opt = 10.0 ** result.x
         print(f"  ✓ Optimized Temperature T = {T_opt:.3f}")
 
     # 2. Apply Temperature Scaling
@@ -357,8 +374,7 @@ def validate_on_test_set(test_matrices, test_meta, test_authors,
         # Only score valid chunks
         X_test_filtered = X_test[valid_mask]
         log_liks = score_all_authors(X_test_filtered, profiles, alpha0_dict, authors_list, view)
-        view_posteriors = compute_view_posteriors(log_liks)
-        all_chunk_posteriors.append(np.log(view_posteriors + 1e-300))
+        all_chunk_posteriors.append(compute_view_log_posteriors(log_liks))
     
     # Convert to dict for fusion
     view_log_posteriors = {v: all_chunk_posteriors[i] 
@@ -400,8 +416,7 @@ def validate_on_test_set(test_matrices, test_meta, test_authors,
     brier_sum = 0.0
     for i, true_a in enumerate(true_authors):
         true_idx = author_to_idx[true_a]
-        p_true = calibrated_posteriors[i, true_idx]
-        log_loss_sum -= np.log(p_true + 1e-300)
+        log_loss_sum -= calibrated_log[i, true_idx]   # exact, not floored at 1e-300
         # Brier: sum of squared differences
         brier_sum += np.sum((calibrated_posteriors[i] - np.eye(len(authors_list))[true_idx]) ** 2)
     
@@ -480,8 +495,7 @@ def run_madnun_attribution(prefix, profiles, alpha0_dict, authors_list,
         print(f"\n  Scoring view: {view}...")
         X = matrices[view]
         log_liks = score_all_authors(X, profiles, alpha0_dict, authors_list, view)
-        posteriors = compute_view_posteriors(log_liks)
-        view_log_posteriors[view] = np.log(posteriors + 1e-300)
+        view_log_posteriors[view] = compute_view_log_posteriors(log_liks)
     
     # Fuse views
     print("\n  Fusing views via log-linear pooling...")
@@ -512,7 +526,7 @@ def run_madnun_attribution(prefix, profiles, alpha0_dict, authors_list,
     book_rows = []
     for book, res in book_results.items():
         posterior = res['posterior']
-        log_bf, top_idx, runner_up_idx = compute_bayes_factor(posterior)
+        log_bf, top_idx, runner_up_idx = compute_bayes_factor(res['log_posteriors'])
         entropy = compute_entropy(posterior)
         
         book_rows.append({
