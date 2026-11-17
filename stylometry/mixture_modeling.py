@@ -109,6 +109,9 @@ CONTROL_AUTHORS = [
     "IbnSina"
 ]
 
+# Book folder that treatise_input/ikhwan_chunk_treatise_map.csv refers to
+RASAIL_BOOK = "IkhwanSafa.Rasail"
+
 # Rasa'il Ikhwan al-Safa disciplinary mapping
 # Adjust these ranges if your treatise numbering differs
 DISCIPLINE_MAP = {
@@ -216,9 +219,11 @@ def extract_treatise_info(metadata):
         raise FileNotFoundError(f"Missing treatise mapping: {mapping_path}")
     
     treatise_map = pd.read_csv(mapping_path)
-    
-    # Merge with metadata on chunk_id
-    metadata = metadata.merge(treatise_map, on='chunk_id', how='left')
+
+    # The map covers only the Rasa'il. chunk_ids restart at chunk_0001 in every book,
+    # so merge on (book, chunk_id); other Ikhwan books stay unmapped.
+    treatise_map['book'] = RASAIL_BOOK
+    metadata = metadata.merge(treatise_map, on=['book', 'chunk_id'], how='left')
     
     # Handle missing treatise numbers (e.g., 'pre_first' chunks before Treatise 1)
     metadata['treatise_num'] = metadata['treatise_num'].fillna(0).astype(int)
@@ -233,7 +238,8 @@ def extract_treatise_info(metadata):
         return 'Unknown'
         
     metadata['discipline'] = metadata['treatise_num'].apply(get_discipline)
-    
+    metadata.loc[metadata['book'] != RASAIL_BOOK, 'discipline'] = 'Other Ikhwan work'
+
     # Rename for consistency with downstream code (crosswalk, etc.)
     metadata.rename(columns={'treatise_num': 'treatise'}, inplace=True)
     

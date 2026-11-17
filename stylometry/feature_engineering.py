@@ -14,8 +14,8 @@ warnings.filterwarnings("ignore")
 # ==============================================================================
 # 1. CONFIGURATION & PATHS
 # ==============================================================================
-from config import CHUNK_SET, CHUNKS_DIR, STOPWORDS_PATH, PIPELINE_OUTPUT as OUTPUT_DIR
-print(f"Chunk set: {CHUNK_SET} ({CHUNKS_DIR}) -> outputs in {OUTPUT_DIR}")
+from config import CHUNK_SET, RUN_NAME, CHUNKS_DIR, STOPWORDS_PATH, PIPELINE_OUTPUT as OUTPUT_DIR
+print(f"Chunk set: {CHUNK_SET}, run: {RUN_NAME} ({CHUNKS_DIR}) -> outputs in {OUTPUT_DIR}")
 
 # Define your canonical authors. Adjust these strings to match your exact folder names.
 CANONICAL_AUTHORS = [
@@ -91,7 +91,6 @@ author_chunks = {auth: [] for auth in CANONICAL_AUTHORS}
 madnun_chunks = []
 
 for chunk_path in chunk_files:
-    print("assessing: ", chunk_path)
     rel_parts = chunk_path.relative_to(CHUNKS_DIR).parts
     author_name = rel_parts[0]
     book_name = rel_parts[1]

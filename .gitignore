@@ -2,3 +2,5 @@
 .ipynb_checkpoints/
 __pycache__/
 delete/
+slurm/logs/*
+!slurm/logs/.gitkeep

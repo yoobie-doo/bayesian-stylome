@@ -1,0 +1,117 @@
+#!/bin/bash
+# =============================================================================
+# STEP 2 (notes/next-steps.txt): baseline run of Modules 1-4 on both chunk sets
+#
+# Submit from the project root:
+#     sbatch slurm/step2_baseline.sbatch
+#
+# Array task 0 = original, task 1 = ibnsina_fakhrdin, running in parallel.
+# Each task runs Modules 1-4 and then check_run.py on its own outputs.
+# Task 0 also submits a small follow-up job that runs after BOTH tasks succeed
+# and checks that the non-Madnun outputs are identical across the two chunk sets.
+#
+# Outputs: stylometry/pipeline_output/<chunk set>/$RUN_NAME/
+# Logs:    slurm/logs/
+#
+# Before the first submit, edit the "EDIT THESE" block below.
+# =============================================================================
+#SBATCH --job-name=stylome-step2
+#SBATCH --array=0-1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=24:00:00
+#SBATCH --output=slurm/logs/%x_%A_%a.out
+#SBATCH --error=slurm/logs/%x_%A_%a.out
+##SBATCH --partition=short          # EDIT: your cluster's partition, then remove one '#'
+##SBATCH --account=my_account       # EDIT: if your cluster requires an account
+
+set -euo pipefail
+
+# ----------------------------- EDIT THESE ------------------------------------
+# How to get a Python (>=3.9) with requirements.txt installed. Pick one:
+# module load python/3.11
+# source "$HOME/venvs/stylome/bin/activate"
+# conda activate stylome
+RUN_NAME="${RUN_NAME:-chunksplit_prefix}"   # label for this run (step 2c: "chunk-level split, pre-fix")
+OVERWRITE="${OVERWRITE:-0}"                # 1 = allow writing into an existing non-empty run folder
+# -----------------------------------------------------------------------------
+
+CHUNK_SETS=(original ibnsina_fakhrdin)
+export CHUNK_SET="${CHUNK_SETS[$SLURM_ARRAY_TASK_ID]}"
+export RUN_NAME
+
+PROJECT_ROOT="${SLURM_SUBMIT_DIR}"
+if [[ ! -f "${PROJECT_ROOT}/stylometry/config.py" ]]; then
+    echo "ERROR: submit from the project root (sbatch slurm/step2_baseline.sbatch)." >&2
+    exit 1
+fi
+cd "${PROJECT_ROOT}/stylometry"
+OUT_DIR="${PROJECT_ROOT}/stylometry/pipeline_output/${CHUNK_SET}/${RUN_NAME}"
+
+# Thread counts: stay within the CPUs SLURM gave us
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
+export OPENBLAS_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
+export MKL_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
+export NUMBA_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
+# umap/numba writes a compiled-function cache; give it a writable per-job folder
+export NUMBA_CACHE_DIR="${TMPDIR:-/tmp}/numba_${SLURM_JOB_ID}"
+mkdir -p "${NUMBA_CACHE_DIR}"
+export PYTHONUNBUFFERED=1
+
+# Don't overwrite an earlier run with the same name (protects the step-2 baseline)
+if [[ -d "${OUT_DIR}" && -n "$(ls -A "${OUT_DIR}")" && "${OVERWRITE}" != "1" ]]; then
+    echo "ERROR: ${OUT_DIR} already has outputs. Use another RUN_NAME, or OVERWRITE=1." >&2
+    exit 1
+fi
+
+# Task 0 submits the cross-chunk-set comparison, to run after both tasks succeed
+if [[ "${SLURM_ARRAY_TASK_ID}" == "0" ]]; then
+    sbatch --dependency=afterok:"${SLURM_ARRAY_JOB_ID}" --kill-on-invalid-dep=yes \
+        --job-name=stylome-step2-compare --time=00:30:00 --mem=8G --cpus-per-task=1 \
+        --output="${PROJECT_ROOT}/slurm/logs/%x_%j.out" \
+        --export=ALL,RUN_NAME="${RUN_NAME}" \
+        --wrap="cd '${PROJECT_ROOT}/stylometry' && python check_run.py --chunk-set original \
+                --run-name '${RUN_NAME}' --compare 'ibnsina_fakhrdin/${RUN_NAME}'"
+fi
+
+echo "=============================================================="
+echo "Chunk set : ${CHUNK_SET}"
+echo "Run name  : ${RUN_NAME}"
+echo "Outputs   : ${OUT_DIR}"
+echo "Job       : ${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID} on $(hostname), ${SLURM_CPUS_PER_TASK} CPUs"
+echo "Python    : $(command -v python) ($(python --version 2>&1))"
+echo "Started   : $(date)"
+echo "=============================================================="
+
+# Record what produced these outputs (step 8d, minimal version)
+mkdir -p "${OUT_DIR}"
+{
+    echo "chunk_set: ${CHUNK_SET}"
+    echo "run_name: ${RUN_NAME}"
+    echo "split: chunk-level 80/20, seed 42 (pre-fix; see next-steps step 3)"
+    echo "git_commit: $(git -C "${PROJECT_ROOT}" rev-parse HEAD 2>/dev/null || echo unknown)"
+    if git_status="$(git -C "${PROJECT_ROOT}" status --porcelain --untracked-files=no 2>/dev/null)"; then
+        echo "git_uncommitted_changes: $([[ -n "${git_status}" ]] && echo yes || echo no)"
+    else
+        echo "git_uncommitted_changes: unknown"
+    fi
+    echo "slurm_job: ${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}"
+    echo "host: $(hostname)"
+    echo "started: $(date -Iseconds)"
+    python -c "import numpy, scipy, sklearn, umap; print(f'versions: numpy {numpy.__version__}, scipy {scipy.__version__}, sklearn {sklearn.__version__}, umap {umap.__version__}')"
+} > "${OUT_DIR}/run_info.txt"
+
+for module in feature_engineering dirichlet_multinomial attribution_engine mixture_modeling; do
+    echo
+    echo ">>> ${module}.py  ($(date))"
+    SECONDS=0
+    python "${module}.py"
+    echo "<<< ${module}.py finished in $((SECONDS / 60)) min"
+done
+
+echo
+echo ">>> check_run.py  ($(date))"
+python check_run.py
+
+echo "finished: $(date -Iseconds)" >> "${OUT_DIR}/run_info.txt"
+echo "Done: $(date)"
