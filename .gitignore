@@ -4,3 +4,4 @@ __pycache__/
 delete/
 slurm/logs/*
 !slurm/logs/.gitkeep
+/stylometry/pipeline_output/
