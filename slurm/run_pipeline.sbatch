@@ -10,8 +10,14 @@
 #
 # Step 3 needs stylometry/splits/book_split.csv (python stylometry/make_book_split.py).
 #
+# Running modules separately: MODULES picks which modules to run (default "1 2 3 4").
+#     MODULES="1 2 3" sbatch slurm/run_pipeline.sbatch     # Modules 1-3 only
+#     MODULES=4 sbatch slurm/run_pipeline.sbatch           # later: Module 4 into the SAME run
+# A job without Module 1 continues an existing run: it needs that run's outputs, must use the
+# same RUN_NAME / SPLIT / DUPLICATES (checked), and appends to run_info.txt.
+#
 # Array task 0 = original, task 1 = ibnsina_fakhrdin, running in parallel.
-# Each task runs Modules 1-4 and then check_run.py on its own outputs.
+# Each task runs the chosen modules and then check_run.py on its own outputs.
 # Task 0 also submits a small follow-up job that runs after BOTH tasks succeed
 # and checks that the non-Madnun outputs are identical across the two chunk sets.
 #
@@ -41,11 +47,22 @@ SPLIT="${SPLIT:-chunk}"                    # chunk = old 80/20 chunk shuffle (st
 DUPLICATES="${DUPLICATES:-drop}"           # book split only: drop | keep duplicate books in Train (ablation)
 RUN_NAME="${RUN_NAME:-chunksplit_prefix}"   # label for this run (step 2c: "chunk-level split, pre-fix")
 OVERWRITE="${OVERWRITE:-0}"                # 1 = allow writing into an existing non-empty run folder
+MODULES="${MODULES:-1 2 3 4}"              # which modules to run, e.g. "1 2 3", then later "4"
 # -----------------------------------------------------------------------------
 
 CHUNK_SETS=(original ibnsina_fakhrdin)
 export CHUNK_SET="${CHUNK_SETS[$SLURM_ARRAY_TASK_ID]}"
 export RUN_NAME SPLIT DUPLICATES
+
+MODULE_NAMES=([1]=feature_engineering [2]=dirichlet_multinomial [3]=attribution_engine [4]=mixture_modeling)
+# Each module's main input, and the module that produces it (checked if that module is not in this job)
+MODULE_NEEDS=([2]=base_frequencies.pkl [3]=dirichlet_profiles.pkl [4]=Ikhwan_All_V7_all.npz)
+MODULE_FROM=([2]=1 [3]=2 [4]=1)
+for m in ${MODULES}; do
+    [[ -n "${MODULE_NAMES[$m]:-}" ]] || { echo "ERROR: MODULES must be numbers 1-4, got '${MODULES}'." >&2; exit 1; }
+done
+RUNS_MODULE_1=0; [[ " ${MODULES} " == *" 1 "* ]] && RUNS_MODULE_1=1
+SETTINGS="SPLIT=${SPLIT} DUPLICATES=$([[ "${SPLIT}" == "book" ]] && echo "${DUPLICATES}" || echo n/a)"
 
 PROJECT_ROOT="${SLURM_SUBMIT_DIR}"
 if [[ ! -f "${PROJECT_ROOT}/stylometry/config.py" ]]; then
@@ -65,11 +82,31 @@ export NUMBA_CACHE_DIR="${TMPDIR:-/tmp}/numba_${SLURM_JOB_ID}"
 mkdir -p "${NUMBA_CACHE_DIR}"
 export PYTHONUNBUFFERED=1
 
-# Don't overwrite an earlier run with the same name (protects the step-2 baseline)
-if [[ -d "${OUT_DIR}" && -n "$(ls -A "${OUT_DIR}")" && "${OVERWRITE}" != "1" ]]; then
-    echo "ERROR: ${OUT_DIR} already has outputs. Use another RUN_NAME, or OVERWRITE=1." >&2
-    exit 1
+if [[ "${RUNS_MODULE_1}" == "1" ]]; then
+    # New run: don't overwrite an earlier run with the same name (protects the step-2 baseline)
+    if [[ -d "${OUT_DIR}" && -n "$(ls -A "${OUT_DIR}")" && "${OVERWRITE}" != "1" ]]; then
+        echo "ERROR: ${OUT_DIR} already has outputs. Use another RUN_NAME, or OVERWRITE=1." >&2
+        exit 1
+    fi
+else
+    # Continuing a run: it must exist and have been made with the same settings
+    if [[ ! -f "${OUT_DIR}/run_info.txt" ]]; then
+        echo "ERROR: no run to continue at ${OUT_DIR} (run Module 1 first, same RUN_NAME)." >&2
+        exit 1
+    fi
+    RUN_SETTINGS="$(grep -m1 '^settings: ' "${OUT_DIR}/run_info.txt" | cut -d' ' -f2-)"
+    if [[ "${RUN_SETTINGS}" != "${SETTINGS}" ]]; then
+        echo "ERROR: run was made with '${RUN_SETTINGS}', this job has '${SETTINGS}'." >&2
+        exit 1
+    fi
 fi
+# Inputs from modules not run in this job must already be there
+for m in ${MODULES}; do
+    if [[ -n "${MODULE_NEEDS[$m]:-}" && " ${MODULES} " != *" ${MODULE_FROM[$m]} "* && ! -f "${OUT_DIR}/${MODULE_NEEDS[$m]}" ]]; then
+        echo "ERROR: Module ${m} needs ${MODULE_NEEDS[$m]} from Module ${MODULE_FROM[$m]}, not found in ${OUT_DIR}." >&2
+        exit 1
+    fi
+done
 
 # Task 0 submits the cross-chunk-set comparison, to run after both tasks succeed
 if [[ "${SLURM_ARRAY_TASK_ID}" == "0" ]]; then
@@ -85,17 +122,22 @@ echo "=============================================================="
 echo "Chunk set : ${CHUNK_SET}"
 echo "Run name  : ${RUN_NAME}"
 echo "Split     : ${SPLIT}$([[ "${SPLIT}" == "book" ]] && echo ", duplicates ${DUPLICATES}")"
+echo "Modules   : ${MODULES}$([[ "${RUNS_MODULE_1}" == "0" ]] && echo "  (continuing an existing run)")"
 echo "Outputs   : ${OUT_DIR}"
 echo "Job       : ${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID} on $(hostname), ${SLURM_CPUS_PER_TASK} CPUs"
 echo "Python    : $(command -v python) ($(python --version 2>&1))"
 echo "Started   : $(date)"
 echo "=============================================================="
 
-# Record what produced these outputs (step 8d, minimal version)
+# Record what produced these outputs (step 8d): new file for a new run, appended for a continuation
 mkdir -p "${OUT_DIR}"
+if [[ "${RUNS_MODULE_1}" == "1" ]]; then : > "${OUT_DIR}/run_info.txt"; else echo >> "${OUT_DIR}/run_info.txt"; fi
 {
+    [[ "${RUNS_MODULE_1}" == "0" ]] && echo "--- continuation ---"
+    echo "modules: ${MODULES}"
     echo "chunk_set: ${CHUNK_SET}"
     echo "run_name: ${RUN_NAME}"
+    echo "settings: ${SETTINGS}"
     if [[ "${SPLIT}" == "book" ]]; then
         echo "split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 $(md5sum "${PROJECT_ROOT}/stylometry/splits/book_split.csv" | cut -d' ' -f1)); Cal unused until step 4; duplicate books in Train: ${DUPLICATES}"
     else
@@ -111,9 +153,10 @@ mkdir -p "${OUT_DIR}"
     echo "host: $(hostname)"
     echo "started: $(date -Iseconds)"
     python -c "import numpy, scipy, sklearn, umap; print(f'versions: numpy {numpy.__version__}, scipy {scipy.__version__}, sklearn {sklearn.__version__}, umap {umap.__version__}')"
-} > "${OUT_DIR}/run_info.txt"
+} >> "${OUT_DIR}/run_info.txt"
 
-for module in feature_engineering dirichlet_multinomial attribution_engine mixture_modeling; do
+for m in ${MODULES}; do
+    module="${MODULE_NAMES[$m]}"
     echo
     echo ">>> ${module}.py  ($(date))"
     SECONDS=0

@@ -14,16 +14,23 @@ Checks:
   4. With --compare <chunk set>/<run name>: all non-Madnun matrices and alpha0 values are identical
      to the other run. The canonical folders are the same in both chunk sets, so they should be.
 Exits with status 1 if any check fails.
+
+Also writes two files into the run folder (step 8d):
+  alpha0_summary.csv  one row per author x view: alpha0, at_bound, fallback
+  run_summary.json    settings, chunks per split, T (with and without Ikhwan, from Module 3),
+                      alpha0 summary, and the check results
 """
 import argparse
+import json
 import sys
+from datetime import datetime
 
 import joblib
 import numpy as np
 import pandas as pd
 from scipy.sparse import load_npz
 
-from config import PIPELINE_OUTPUT, PROJECT_ROOT
+from config import PIPELINE_OUTPUT, PROJECT_ROOT, CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES
 from dirichlet_multinomial import ALPHA0_BOUNDS
 
 SPLITS = ["Train_6", "Test_6", "Train_5", "Ikhwan_All", "Madnun"]
@@ -52,9 +59,11 @@ n_expected = 7 * len(SPLITS)
 # 1. Matrices
 print("\n1. Sparse matrices")
 n_found = 0
+chunks_per_split = {}
 for split in SPLITS:
     meta_path = PIPELINE_OUTPUT / f"{split}_metadata.csv"
     n_rows = len(pd.read_csv(meta_path)) if meta_path.exists() else None
+    chunks_per_split[split] = n_rows
     for view in VIEWS:
         path = PIPELINE_OUTPUT / f"{split}_{view}.npz"
         if not path.exists():
@@ -121,6 +130,12 @@ if a0_path.exists():
           + (f"; fallback: {sorted(fallback)}" if fallback else ""))
     table = pd.Series(alpha0).unstack()
     print(table.round(1).to_string())
+    # Readable copy next to the outputs (8d)
+    pd.DataFrame([{"author": a, "view": v, "alpha0": x,
+                   "at_bound": (a, v) in at_bound, "fallback": (a, v) in fallback}
+                  for (a, v), x in sorted(alpha0.items())]
+                 ).to_csv(PIPELINE_OUTPUT / "alpha0_summary.csv", index=False)
+    print(f"  wrote {PIPELINE_OUTPUT / 'alpha0_summary.csv'}")
 else:
     print("  SKIP estimated_alpha0.pkl not found (Module 2 not run yet)")
 
@@ -143,6 +158,31 @@ if args.compare:
         other_a0 = joblib.load(other / "estimated_alpha0.pkl")
         diff = {k for k in alpha0 if not np.isclose(alpha0[k], other_a0.get(k, np.nan))}
         check(not diff, "alpha0 identical" + (f"; differs: {sorted(diff)}" if diff else ""))
+
+# Run summary (8d): one readable file per run with settings, T, alpha0 and check results
+metrics_path = PIPELINE_OUTPUT / "test6_metrics.json"
+metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
+a0 = np.array(list(alpha0.values())) if alpha0 else None
+summary = {
+    "run_folder": str(PIPELINE_OUTPUT.relative_to(PROJECT_ROOT)),
+    "checked_at": datetime.now().isoformat(timespec="seconds"),
+    "chunk_set": CHUNK_SET, "run_name": RUN_NAME, "split": SPLIT,
+    "duplicates": DUPLICATES if SPLIT == "book" else None,
+    "chunks_per_split": chunks_per_split,
+    "temperature": {"with_ikhwan": metrics.get("test6_6author", {}).get("optimal_temperature"),
+                    "without_ikhwan": metrics.get("test6_5author", {}).get("optimal_temperature")}
+                   if metrics else None,
+    "alpha0": {"n": int(a0.size), "min": float(a0.min()), "median": float(np.median(a0)),
+               "max": float(a0.max()), "bounds": list(ALPHA0_BOUNDS),
+               "n_at_bound": len(at_bound), "n_fallback": len(fallback),
+               "per_author_view": "alpha0_summary.csv"} if a0 is not None else None,
+    "compared_with": args.compare,
+    "checks_passed": not failures,
+    "failures": failures,
+}
+if PIPELINE_OUTPUT.is_dir():
+    (PIPELINE_OUTPUT / "run_summary.json").write_text(json.dumps(summary, indent=2))
+    print(f"\nWrote {PIPELINE_OUTPUT / 'run_summary.json'}")
 
 print(f"\n{'ALL CHECKS PASSED' if not failures else f'{len(failures)} CHECK(S) FAILED'}")
 sys.exit(1 if failures else 0)
