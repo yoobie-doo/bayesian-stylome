@@ -44,11 +44,6 @@ Ghazali,Ghazali.Mustasfa,Ghazali.MihakkNazar,0.0248,False
 Ghazali,Ghazali.QawacidCaqaid,Ghazali.IhyaCulumDin,1.0,True
 Ghazali,Ghazali.QawacidCaqaid,Ghazali.JawahirQuran,0.0159,False
 Ghazali,Ghazali.QawacidCaqaid,Ghazali.MajmucatRasail,0.0794,False
-IbnSina,IbnSina.HidayaFiMantiq,IbnSina.MukhtasarAwsat,0.013,False
-IbnSina,IbnSina.HidayaFiMantiq,IbnSina.ShifaMadkhal,0.0549,False
-IbnSina,IbnSina.HidayaFiMantiq,IbnSina.ShifaMantiq,0.9918,True
-IbnSina,IbnSina.HidayaFiMantiq,IbnSina.ShifaShicr,0.0206,False
-IbnSina,IbnSina.MukhtasarAwsat,IbnSina.HidayaFiMantiq,0.0886,False
 IbnSina,IbnSina.MukhtasarAwsat,IbnSina.ShifaMantiq,0.0759,False
 IbnSina,IbnSina.Najat,IbnSina.ShifaIlahiyyat,0.2518,True
 IbnSina,IbnSina.Najat,IbnSina.ShifaNafs,0.0851,False
@@ -57,15 +52,12 @@ IbnSina,IbnSina.QanunFiTibb,IbnSina.ShifaTabiciyyat,0.0465,False
 IbnSina,IbnSina.ShifaAfcalWaInficalat,IbnSina.ShifaTabiciyyat,1.0,True
 IbnSina,IbnSina.ShifaIlahiyyat,IbnSina.Najat,0.2336,True
 IbnSina,IbnSina.ShifaKawnWaFasad,IbnSina.ShifaTabiciyyat,1.0,True
-IbnSina,IbnSina.ShifaMadkhal,IbnSina.HidayaFiMantiq,0.963,True
 IbnSina,IbnSina.ShifaMadkhal,IbnSina.ShifaMantiq,0.963,True
-IbnSina,IbnSina.ShifaMantiq,IbnSina.HidayaFiMantiq,0.9993,True
 IbnSina,IbnSina.ShifaMantiq,IbnSina.MukhtasarAwsat,0.0122,False
 IbnSina,IbnSina.ShifaMantiq,IbnSina.ShifaMadkhal,0.0555,False
 IbnSina,IbnSina.ShifaMantiq,IbnSina.ShifaShicr,0.0203,False
 IbnSina,IbnSina.ShifaNafs,IbnSina.Najat,0.1421,False
 IbnSina,IbnSina.ShifaNafs,IbnSina.ShifaTabiciyyat,1.0,True
-IbnSina,IbnSina.ShifaShicr,IbnSina.HidayaFiMantiq,0.9667,True
 IbnSina,IbnSina.ShifaShicr,IbnSina.ShifaMantiq,1.0,True
 IbnSina,IbnSina.ShifaTabiciyyat,IbnSina.Najat,0.0227,False
 IbnSina,IbnSina.ShifaTabiciyyat,IbnSina.QanunFiTibb,0.109,False

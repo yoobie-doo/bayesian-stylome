@@ -9,13 +9,12 @@ AbuNasrFarabi,AbuNasrFarabi.Huruf,AbuNasrFarabi.Huruf,141,,141,0,0,0,0,whole gro
 AbuNasrFarabi,AbuNasrFarabi.QawaninShicr,AbuNasrFarabi.QawaninShicr,6,,6,0,0,0,0,whole group -> train
 AbuNasrFarabi,AbuNasrFarabi.RisalaFalsafiyyaSughra,AbuNasrFarabi.RisalaFalsafiyyaSughra,186,,186,0,0,0,0,whole group -> train
 AbuNasrFarabi,AbuNasrFarabi.Siyasa,AbuNasrFarabi.RisalaFalsafiyyaSughra,16,AbuNasrFarabi.RisalaFalsafiyyaSughra,16,0,0,0,0,whole group -> train
-IbnCarabi,IbnCarabi.Diwan,IbnCarabi.Diwan,306,,0,0,306,0,0,whole group -> test
-IbnCarabi,IbnCarabi.FususHikam,IbnCarabi.FususHikam,136,,0,0,136,0,0,whole group -> test
-IbnCarabi,IbnCarabi.FutuhatMakkiyya,IbnCarabi.FutuhatMakkiyya,6088,,5339,0,743,5,1,"block split: train = chunk_0001..chunk_5339, test = chunk_5345..chunk_6088; 5-chunk gaps discarded"
-IbnCarabi,IbnCarabi.Isra,IbnCarabi.Isra,169,,0,0,150,0,19,whole group -> test
-IbnCarabi,IbnCarabi.MasailLiIdah,IbnCarabi.MasailLiIdah,98,,0,0,89,0,9,whole group -> test
-IbnCarabi,IbnCarabi.Tafsir,IbnCarabi.Tafsir,714,,0,714,0,0,0,whole group -> cal
-IbnCarabi,IbnCarabi.TajTarajim,IbnCarabi.TajTarajim,62,,0,0,62,0,0,whole group -> test
+IbnCarabi,IbnCarabi.Diwan,IbnCarabi.Diwan,306,,0,306,0,0,0,whole group -> cal
+IbnCarabi,IbnCarabi.FususHikam,IbnCarabi.FususHikam,136,,0,136,0,0,0,whole group -> cal
+IbnCarabi,IbnCarabi.FutuhatMakkiyya,IbnCarabi.FutuhatMakkiyya,6088,,4809,0,1273,5,1,"block split: train = chunk_0001..chunk_4809, test = chunk_4815..chunk_6088; 5-chunk gaps discarded"
+IbnCarabi,IbnCarabi.Isra,IbnCarabi.Isra,169,,0,150,0,0,19,whole group -> cal
+IbnCarabi,IbnCarabi.MasailLiIdah,IbnCarabi.MasailLiIdah,98,,0,0,93,0,5,whole group -> test
+IbnCarabi,IbnCarabi.TajTarajim,IbnCarabi.TajTarajim,62,,0,62,0,0,0,whole group -> cal
 IbnWalidTurtushi,IbnWalidTurtushi.Hawadith,IbnWalidTurtushi.Hawadith,71,,0,0,71,0,0,whole group -> test
 IbnWalidTurtushi,IbnWalidTurtushi.SirajMuluk,IbnWalidTurtushi.SirajMuluk,350,,303,42,0,5,0,"block split: train = chunk_0001..chunk_0303, cal = chunk_0309..chunk_0350; 5-chunk gaps discarded"
 AbuTalibMakki,AbuTalibMakki.QutQulub,AbuTalibMakki.QutQulub,1275,,882,128,255,10,0,"block split: train = chunk_0001..chunk_0882, cal = chunk_0888..chunk_1015, test = chunk_1021..chunk_1275; 5-chunk gaps discarded"
@@ -76,7 +75,6 @@ Ghazali,Ghazali.Tahafut,Ghazali.Tahafut,164,,0,164,0,0,0,whole group -> cal
 Ghazali,Ghazali.Wasit,Ghazali.Wasit,1336,,1336,0,0,0,0,whole group -> train
 Ghazali,Ghazali.ZadAkhirat,Ghazali.ZadAkhirat,105,,0,0,105,0,0,whole group -> test
 IbnSina,IbnSina.DanishNamaCalai,IbnSina.DanishNamaCalai,92,,0,0,92,0,0,whole group -> test
-IbnSina,IbnSina.HidayaFiMantiq,IbnSina.ShifaMantiq,1456,IbnSina.ShifaMantiq,1456,0,0,0,0,whole group -> train
 IbnSina,IbnSina.IsharatWaTanbihat,IbnSina.IsharatWaTanbihat,75,,0,0,75,0,0,whole group -> test
 IbnSina,IbnSina.MaHiyaCishq,IbnSina.MaHiyaCishq,17,,17,0,0,0,0,whole group -> train
 IbnSina,IbnSina.MacrifatNafsNatiq,IbnSina.MacrifatNafsNatiq,8,,0,0,8,0,0,whole group -> test
