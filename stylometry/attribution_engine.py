@@ -44,7 +44,7 @@ warnings.filterwarnings('ignore')
 # ==============================================================================
 # CONFIGURATION
 # ==============================================================================
-PIPELINE_OUTPUT = Path("pipeline_output")
+from config import PIPELINE_OUTPUT
 VIEW_NAMES = [
     "V1_char", "V2_stop", "V3_pos",
     "V4_stop_pos", "V5_stop_char", "V6_pos_char", "V7_all"

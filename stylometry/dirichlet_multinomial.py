@@ -33,7 +33,7 @@ warnings.filterwarnings('ignore')
 # ==============================================================================
 # CONFIGURATION
 # ==============================================================================
-PIPELINE_OUTPUT = Path("pipeline_output")
+from config import PIPELINE_OUTPUT
 ALPHA0_BOUNDS = (10.0, 10000.0)  # Bounds for α₀ optimization
 EPSILON = 1e-6  # Small constant to prevent zero α values
 VIEW_NAMES = [

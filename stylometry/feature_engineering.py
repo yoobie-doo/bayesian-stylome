@@ -14,10 +14,8 @@ warnings.filterwarnings("ignore")
 # ==============================================================================
 # 1. CONFIGURATION & PATHS
 # ==============================================================================
-CHUNKS_DIR = Path("../data/chunks_ibnsina_fakhrdin")
-STOPWORDS_PATH = Path('../data/stopwords.txt')
-OUTPUT_DIR = Path("pipeline_output")
-OUTPUT_DIR.mkdir(exist_ok=True)
+from config import CHUNK_SET, CHUNKS_DIR, STOPWORDS_PATH, PIPELINE_OUTPUT as OUTPUT_DIR
+print(f"Chunk set: {CHUNK_SET} ({CHUNKS_DIR}) -> outputs in {OUTPUT_DIR}")
 
 # Define your canonical authors. Adjust these strings to match your exact folder names.
 CANONICAL_AUTHORS = [
@@ -35,8 +33,10 @@ CANONICAL_AUTHORS = [
 ]
 
 
-# Define your Madnun (disputed) authors. Adjust if your folder names differ.
-MADNUN_AUTHORS = ["Target_MacQud", "Target_IbnSina", "Target_MinCab", "Target_FakhrDin", "Target_RadJam", "Target_SirCal"]
+# Madnun (disputed) authors: every Target_* folder in the chosen chunk set
+# (4 for "original", 6 for "ibnsina_fakhrdin").
+MADNUN_AUTHORS = sorted(p.name for p in CHUNKS_DIR.glob("Target_*") if p.is_dir())
+print(f"Madnun targets: {MADNUN_AUTHORS}")
 
 # Feature vocabulary limits (Top-K)
 MAX_CHAR = 2000

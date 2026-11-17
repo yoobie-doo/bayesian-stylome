@@ -64,8 +64,7 @@ warnings.filterwarnings('ignore')
 # ==============================================================================
 # CONFIGURATION
 # ==============================================================================
-PIPELINE_OUTPUT = Path("pipeline_output")
-TREATISE_INPUT = Path("treatise_input")
+from config import PIPELINE_OUTPUT, TREATISE_INPUT
 
 # PCA hyperparameters (denoising step before UMAP)
 PCA_N_COMPONENTS = 30 #12 #50 #20

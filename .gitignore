@@ -1,1 +1,4 @@
 /notes/
+.ipynb_checkpoints/
+__pycache__/
+delete/
