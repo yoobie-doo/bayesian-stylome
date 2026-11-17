@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# Run Modules 1-4 on both chunk sets (notes/next-steps.txt, steps 2 and 3)
+# Run Modules 1-4 on both chunk sets (notes/next-steps.md, steps 2 and 3)
 #
 # Submit from the project root:
 #     sbatch slurm/run_pipeline.sbatch                                  # step 2 baseline

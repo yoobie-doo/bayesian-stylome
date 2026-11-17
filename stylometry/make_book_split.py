@@ -1,5 +1,5 @@
 """
-Step 3/4: book-level Train / Cal / Test split (next-steps.txt), written once and committed.
+Step 3/4: book-level Train / Cal / Test split (notes/next-steps.md, notes/split.md), written once and committed.
 
     python make_book_split.py          # writes splits/book_split.csv and summaries
 
