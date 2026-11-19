@@ -5,3 +5,5 @@ delete/
 slurm/logs/*
 !slurm/logs/.gitkeep
 /stylometry/pipeline_output/
+/data/chunks.parquet
+/data/chunks.parquet.tmp.*

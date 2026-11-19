@@ -41,7 +41,8 @@ import itertools
 import random
 from collections import Counter, defaultdict
 
-from config import CANONICAL_AUTHORS, CHUNKS_DIR, PROJECT_ROOT
+from config import CANONICAL_AUTHORS, CHUNK_SET, PROJECT_ROOT
+from make_chunks import load_chunks
 
 SEED = 42
 TARGET = {"test": 0.20, "cal": 0.10}
@@ -56,16 +57,23 @@ N_RANDOM = 300_000        # otherwise this many seeded random assignments
 OUT_DIR = PROJECT_ROOT / "stylometry" / "splits"
 
 
-def shingles(path):
-    words = path.read_text(encoding="utf-8").split()
+def shingles(text):
+    words = text.split()
     return {hash(tuple(words[i:i + NGRAM])) for i in range(len(words) - NGRAM + 1)}
 
 
+_CHUNKS = None
+
+
 def load_author(author):
-    """book -> list of (chunk_id, shingle set), chunks in reading order."""
+    """book -> list of (chunk_id, shingle set), chunks in reading order.
+    Canonical authors are in the "common" layer, so this is the same for every chunk set."""
+    global _CHUNKS
+    if _CHUNKS is None:
+        _CHUNKS = load_chunks(CHUNK_SET)   # sorted by (author, book, chunk_id)
     books = {}
-    for book_dir in sorted(p for p in (CHUNKS_DIR / author).iterdir() if p.is_dir()):
-        books[book_dir.name] = [(f.stem, shingles(f)) for f in sorted(book_dir.glob("*.txt"))]
+    for row in _CHUNKS[_CHUNKS.author == author].itertuples(index=False):
+        books.setdefault(row.book, []).append((row.chunk_id, shingles(row.text)))
     return books
 
 

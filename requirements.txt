@@ -4,6 +4,7 @@
 
 # Data handling
 pandas>=2.0.0
+pyarrow>=14.0.0           # reads/writes data/chunks.parquet (make_chunks.py)
 numpy>=1.24.0
 
 # Arabic text processing

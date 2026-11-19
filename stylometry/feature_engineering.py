@@ -14,16 +14,19 @@ warnings.filterwarnings("ignore")
 # ==============================================================================
 # 1. CONFIGURATION & PATHS
 # ==============================================================================
-from config import (CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES, CHUNKS_DIR, STOPWORDS_PATH, BOOK_SPLIT_PATH,
+from config import (CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES, CHUNKS_FILE, STOPWORDS_PATH, BOOK_SPLIT_PATH,
                     CANONICAL_AUTHORS, PIPELINE_OUTPUT as OUTPUT_DIR)
+from make_chunks import load_chunks
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 print(f"Chunk set: {CHUNK_SET}, run: {RUN_NAME}, split: {SPLIT}"
-      + (f", duplicates: {DUPLICATES}" if SPLIT == "book" else "") + f" ({CHUNKS_DIR}) -> outputs in {OUTPUT_DIR}")
+      + (f", duplicates: {DUPLICATES}" if SPLIT == "book" else "") + f" ({CHUNKS_FILE}) -> outputs in {OUTPUT_DIR}")
 
+# All chunks of this chunk set, sorted by (author, book, chunk_id)
+chunks_df = load_chunks(CHUNK_SET)
 
-# Madnun (disputed) authors: every Target_* folder in the chosen chunk set
+# Madnun (disputed) authors: every Target_* author in the chosen chunk set
 # (4 for "original", 6 for "ibnsina_fakhrdin").
-MADNUN_AUTHORS = sorted(p.name for p in CHUNKS_DIR.glob("Target_*") if p.is_dir())
+MADNUN_AUTHORS = sorted(a for a in chunks_df.author.unique() if a.startswith("Target_"))
 print(f"Madnun targets: {MADNUN_AUTHORS}")
 
 # Feature vocabulary limits (Top-K)
@@ -50,12 +53,10 @@ def make_stopword_tokenizer(stop_set):
         return [w for w in words if w in stop_set]
     return tokenizer
 
-def load_and_join_pos(pos_path):
-    """Load POS tags from .pos file and return as space-separated string."""
-    if not pos_path.exists():
+def join_pos(content):
+    """POS tags of one chunk as a space-separated string ("" if the book has no POS file)."""
+    if content is None:
         return ""
-    with open(pos_path, "r", encoding="utf-8") as f:
-        content = f.read()
     tags = re.split(r"\s+", content.strip())
     return " ".join(tags)
 
@@ -63,7 +64,6 @@ def load_and_join_pos(pos_path):
 # 3. DATA LOADING & 5-WAY PARTITIONING
 # ==============================================================================
 print("Loading chunks and partitioning into 5 splits...")
-chunk_files = sorted(CHUNKS_DIR.rglob("*.txt"))
 
 # Initialize the 5 splits
 splits = {
@@ -81,17 +81,14 @@ if SPLIT == "book":
 author_chunks = {auth: [] for auth in CANONICAL_AUTHORS}
 madnun_chunks = []
 
-for chunk_path in chunk_files:
-    rel_parts = chunk_path.relative_to(CHUNKS_DIR).parts
-    author_name = rel_parts[0]
-    book_name = rel_parts[1]
-    chunk_id = chunk_path.stem
+for row in chunks_df.itertuples(index=False):
+    author_name, book_name, chunk_id = row.author, row.book, row.chunk_id
+    # file_path: where the chunk comes from (layer/author/book/chunk in chunks.parquet)
+    meta = {"chunk_id": chunk_id, "author": author_name, "book": book_name,
+            "file_path": f"{CHUNKS_FILE.name}:{row.layer}/{author_name}/{book_name}/{chunk_id}"}
     
-    meta = {"chunk_id": chunk_id, "author": author_name, "book": book_name, "file_path": str(chunk_path)}
-    
-    with open(chunk_path, "r", encoding="utf-8") as f:
-        txt = f.read()
-    pos_txt = load_and_join_pos(chunk_path.with_suffix(".pos"))
+    txt = row.text
+    pos_txt = join_pos(row.pos)
     
     if author_name in MADNUN_AUTHORS:
         madnun_chunks.append((txt, pos_txt, author_name, meta))

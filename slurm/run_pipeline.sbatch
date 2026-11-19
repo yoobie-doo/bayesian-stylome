@@ -9,6 +9,8 @@
 #                                                   # ablation: duplicate books kept in Train
 #
 # Step 3 needs stylometry/splits/book_split.csv (python stylometry/make_book_split.py).
+# Module 1 reads data/chunks.parquet (not in git). Jobs that run Module 1 build it from data/texts/
+# first if it is missing or out of date (python stylometry/make_chunks.py --if-needed).
 #
 # Running modules separately: MODULES picks which modules to run (default "1 2 3 4").
 #     MODULES="1 2 3" sbatch slurm/run_pipeline.sbatch     # Modules 1-3 only
@@ -29,18 +31,18 @@
 #SBATCH --job-name=stylome
 #SBATCH --array=0-1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=32G
-#SBATCH --time=24:00:00
+#SBATCH --mem=16G
+#SBATCH --time=04:00:00
 #SBATCH --output=slurm/logs/%x_%A_%a.out
 #SBATCH --error=slurm/logs/%x_%A_%a.out
-##SBATCH --partition=short          # EDIT: your cluster's partition, then remove one '#'
+#SBATCH --partition=short          # EDIT: your cluster's partition, then remove one '#'
 ##SBATCH --account=my_account       # EDIT: if your cluster requires an account
 
 set -euo pipefail
 
 # ----------------------------- EDIT THESE ------------------------------------
 # How to get a Python (>=3.9) with requirements.txt installed. Pick one:
-# module load python/3.11
+module load python/3.11
 # source "$HOME/venvs/stylome/bin/activate"
 # conda activate stylome
 SPLIT="${SPLIT:-chunk}"                    # chunk = old 80/20 chunk shuffle (step 2); book = book-level (step 3)
@@ -129,6 +131,12 @@ echo "Python    : $(command -v python) ($(python --version 2>&1))"
 echo "Started   : $(date)"
 echo "=============================================================="
 
+# Module 1 reads data/chunks.parquet: build it from data/texts/ if missing or out of date (~10 s).
+# Both array tasks may do this at the same time; make_chunks.py writes atomically, so that is safe.
+if [[ "${RUNS_MODULE_1}" == "1" ]]; then
+    python make_chunks.py --if-needed
+fi
+
 # Record what produced these outputs (step 8d): new file for a new run, appended for a continuation
 mkdir -p "${OUT_DIR}"
 if [[ "${RUNS_MODULE_1}" == "1" ]]; then : > "${OUT_DIR}/run_info.txt"; else echo >> "${OUT_DIR}/run_info.txt"; fi
@@ -143,6 +151,7 @@ if [[ "${RUNS_MODULE_1}" == "1" ]]; then : > "${OUT_DIR}/run_info.txt"; else ech
     else
         echo "split: chunk-level 80/20, seed 42 (pre-fix)"
     fi
+    echo "texts_fingerprint: $(python -c 'from make_chunks import texts_fingerprint; print(texts_fingerprint())')"
     echo "git_commit: $(git -C "${PROJECT_ROOT}" rev-parse HEAD 2>/dev/null || echo unknown)"
     if git_status="$(git -C "${PROJECT_ROOT}" status --porcelain --untracked-files=no 2>/dev/null)"; then
         echo "git_uncommitted_changes: $([[ -n "${git_status}" ]] && echo yes || echo no)"
@@ -152,7 +161,7 @@ if [[ "${RUNS_MODULE_1}" == "1" ]]; then : > "${OUT_DIR}/run_info.txt"; else ech
     echo "slurm_job: ${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}"
     echo "host: $(hostname)"
     echo "started: $(date -Iseconds)"
-    python -c "import numpy, scipy, sklearn, umap; print(f'versions: numpy {numpy.__version__}, scipy {scipy.__version__}, sklearn {sklearn.__version__}, umap {umap.__version__}')"
+    python -c "import numpy, scipy, sklearn, umap, pyarrow; print(f'versions: numpy {numpy.__version__}, scipy {scipy.__version__}, sklearn {sklearn.__version__}, umap {umap.__version__}, pyarrow {pyarrow.__version__}')"
 } >> "${OUT_DIR}/run_info.txt"
 
 for m in ${MODULES}; do

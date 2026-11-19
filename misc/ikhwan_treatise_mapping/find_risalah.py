@@ -124,22 +124,26 @@ for treatise_num, title in TREATISE_TITLES.items():
 # ==============================================================================
 # 3. SCAN CHUNKS
 # ==============================================================================
-RASAIL_DIR = Path("data/chunks_original/IkhwanSafa/IkhwanSafa.Rasail")
+# Rasa'il chunks, read from data/chunks.parquet (they used to be files in
+# data/chunks_original/IkhwanSafa/IkhwanSafa.Rasail/). Maps chunk_id -> chunk text.
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "stylometry"))
+from make_chunks import load_chunks
+_chunks = load_chunks("original")
+RASAIL = dict(zip(*_chunks.loc[_chunks.book == "IkhwanSafa.Rasail", ["chunk_id", "text"]].values.T))
+RASAIL_DIR = RASAIL  # name kept; now a dict chunk_id -> text
 MAX_SEARCH_CHARS = 1500  # Treatise titles appear in first ~1500 chars
 
 def scan_chunks(rasail_dir: Path):
     """Scan all chunks and return list of (chunk_id, treatise_num)."""
-    chunk_files = sorted(rasail_dir.glob("chunk_*.txt"))
+    chunk_files = sorted(rasail_dir)   # chunk ids
     print(f"Scanning {len(chunk_files)} chunks against {len(SEARCH_KEYS)} treatise keys...\n")
     
     detections = []
     chunks_with_detection = set()
     
-    for chunk_path in chunk_files:
-        chunk_id = chunk_path.stem
-        
-        with open(chunk_path, 'r', encoding='utf-8') as f:
-            text = f.read()
+    for chunk_id in chunk_files:
+        text = rasail_dir[chunk_id]
         
         # Only search in the first MAX_SEARCH_CHARS (treatise openings are at the start)
         search_region = normalize(text[:MAX_SEARCH_CHARS])
@@ -166,7 +170,7 @@ def build_chunk_map(detections, rasail_dir: Path):
     Chunks between two boundaries inherit the earlier boundary's treatise.
     Chunks before the first boundary get NaN.
     """
-    all_chunks = sorted([p.stem for p in rasail_dir.glob("chunk_*.txt")])
+    all_chunks = sorted(rasail_dir)
     
     # Build boundary dict
     boundary_map = {d['chunk_id']: d['treatise_num'] for d in detections}

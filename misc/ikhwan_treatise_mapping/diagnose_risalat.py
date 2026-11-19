@@ -24,7 +24,13 @@ based on the chunk positions of detected treatises.
 from pathlib import Path
 import pandas as pd
 
-RASAIL_DIR = Path("data/chunks_original/IkhwanSafa/IkhwanSafa.Rasail")
+# Rasa'il chunks, read from data/chunks.parquet (they used to be files in
+# data/chunks_original/IkhwanSafa/IkhwanSafa.Rasail/). Maps chunk_id -> chunk text.
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "stylometry"))
+from make_chunks import load_chunks
+_chunks = load_chunks("original")
+RASAIL = dict(zip(*_chunks.loc[_chunks.book == "IkhwanSafa.Rasail", ["chunk_id", "text"]].values.T))
 BOUNDARIES_CSV = Path("pipeline_output/ikhwan_treatise_boundaries.csv")
 MAP_CSV = Path("pipeline_output/ikhwan_chunk_treatise_map.csv")
 
@@ -85,11 +91,9 @@ def main():
         chunks_to_show = min(3, end_chunk - start_chunk + 1)
         for i in range(chunks_to_show):
             chunk_num = start_chunk + i
-            chunk_path = RASAIL_DIR / f"chunk_{chunk_num:04d}.txt"
+            text = RASAIL.get(f"chunk_{chunk_num:04d}")
             
-            if chunk_path.exists():
-                with open(chunk_path, 'r', encoding='utf-8') as f:
-                    text = f.read()
+            if text is not None:
                 
                 print(f"\n--- chunk_{chunk_num:04d} (first 800 chars) ---")
                 print(text[:800])

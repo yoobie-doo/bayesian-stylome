@@ -5,7 +5,9 @@ Choose the chunk set with either (command-line flag wins):
     python feature_engineering.py --chunk-set original
     CHUNK_SET=original python feature_engineering.py
 
-Valid chunk sets are the data/chunks_<name>/ folders, e.g. "original" or "ibnsina_fakhrdin".
+Valid chunk sets are the folders in data/texts/ other than common/, e.g. "original" or
+"ibnsina_fakhrdin". The chunks themselves are read from data/chunks.parquet, built from data/texts/
+by make_chunks.py (not in git; rebuild it after cloning or after changing any text).
 Outputs go to stylometry/pipeline_output/<chunk set>/<run name>/, so runs never overwrite each other.
 Set the run name with --run-name or RUN_NAME (default "default"); use the SAME run name for all
 four modules of one run, e.g. --run-name chunksplit_prefix.
@@ -53,9 +55,12 @@ CANONICAL_AUTHORS = [
     "IbnSina"
 ]
 
-CHUNKS_DIR = DATA_DIR / f"chunks_{CHUNK_SET}"
-if not CHUNKS_DIR.is_dir():
-    available = sorted(p.name.removeprefix("chunks_") for p in DATA_DIR.glob("chunks_*"))
-    raise SystemExit(f"Unknown chunk set '{CHUNK_SET}': {CHUNKS_DIR} not found. Available: {available}")
+TEXTS_DIR = DATA_DIR / "texts"            # full texts: common/ + one folder per chunk set
+CHUNKS_FILE = DATA_DIR / "chunks.parquet"  # all chunks, built from TEXTS_DIR by make_chunks.py
+_available = sorted(p.name for p in TEXTS_DIR.iterdir() if p.is_dir() and p.name != "common") \
+    if TEXTS_DIR.is_dir() else []
+if CHUNK_SET not in _available:
+    raise SystemExit(f"Unknown chunk set '{CHUNK_SET}': no folder {TEXTS_DIR / CHUNK_SET}. "
+                     f"Available: {_available}")
 
 PIPELINE_OUTPUT = PROJECT_ROOT / "stylometry" / "pipeline_output" / CHUNK_SET / RUN_NAME
