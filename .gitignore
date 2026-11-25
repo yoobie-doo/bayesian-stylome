@@ -11,6 +11,7 @@ slurm/logs/*
 !/stylometry/pipeline_output/**/madnun_*.csv
 !/stylometry/pipeline_output/**/test6_*.csv
 !/stylometry/pipeline_output/**/validation_metrics.csv
+!/stylometry/pipeline_output/**/alpha0_summary.csv
 !/stylometry/pipeline_output/**/umap_2d_embeddings.csv
 !/stylometry/pipeline_output/**/ikhwan_cluster_*.csv
 !/stylometry/pipeline_output/**/ikhwan_discipline_crosswalk.csv

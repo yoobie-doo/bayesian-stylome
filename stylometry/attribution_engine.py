@@ -27,7 +27,11 @@ Outputs ("" = all authors, "_5author" = without Ikhwan):
  - madnun_book_results{,_5author}.csv        calibrated book-level results
  - madnun_book_results_raw{,_5author}.csv    raw (T = 1) book-level results
  - test6_chunk_predictions_{6,5}author.csv
- - test6_metrics.json                        raw and calibrated Test metrics, T, calibration split
+ - test6_chunk_logpost_raw_{6,5}author.csv   raw (T = 1) fused Test log-posteriors, all authors
+ - test6_book_results[_raw]_{6,5}author.csv  Test books aggregated like the Madnun books, with true
+                                             author, correct, and the P / log BF decision rule
+ - test6_metrics.json                        raw and calibrated Test metrics, T, calibration split,
+                                             book_level (the decision rule on the Test books)
  - view_weights.json, view_weights_5author.json   normalised beta (T = 1 / sum(beta))
 """
 
@@ -58,6 +62,13 @@ DEFAULT_VIEW_WEIGHTS = {v: 1.0 / len(VIEW_NAMES) for v in VIEW_NAMES}
 # Search range for the temperature T, searched on a log10 scale (check_run.py warns if the fitted
 # T ends up at a bound). Widened from (0.1, 10.0), which the optimum exceeded.
 TEMPERATURE_BOUNDS = (0.01, 10_000.0)
+
+# Book-level decision rule (applied to calibrated book posteriors): an attribution is "confident"
+# when the top author has P > BOOK_P_THRESHOLD and log BF (top vs runner-up) > BOOK_LOG_BF_THRESHOLD
+# (4.6 = ln 100, "decisive" on the Jeffreys scale). Validated on the Test_6 books
+# (test6_book_results*.csv) with the same aggregation used for the Madnun books.
+BOOK_P_THRESHOLD = 0.85
+BOOK_LOG_BF_THRESHOLD = 4.6
 
 
 # ==============================================================================
@@ -475,6 +486,16 @@ def validate_on_test_set(view_log_posteriors, test_meta, test_authors, authors_l
     test_pred_df.to_csv(PIPELINE_OUTPUT / f"test6_chunk_predictions{output_suffix}.csv", index=False)
     print("  ✓ Saved test6_chunk_predictions.csv for calibration plot")
 
+    # Full raw (T = 1) log-posteriors, one column per author (reliability diagrams; any subset of
+    # Test chunks can be re-aggregated; calibrated = renormalise(logpost_raw / T))
+    raw_df = test_meta[mask].copy().reset_index(drop=True)
+    raw_df['true_author'] = test_authors[mask]
+    for i, author in enumerate(authors_list):
+        raw_df[f"logpost_{author}"] = raw_log[:, i]
+    raw_df.to_csv(PIPELINE_OUTPUT / f"test6_chunk_logpost_raw{output_suffix}.csv", index=False)
+
+    book_level = validate_book_rule(raw_log, calibrated_log, test_pred_df, authors_list, output_suffix)
+
     # Top-level keys keep the calibrated values (read by check_run.py and earlier notebooks)
     metrics = {
         **cal,
@@ -484,12 +505,58 @@ def validate_on_test_set(view_log_posteriors, test_meta, test_authors, authors_l
         'n_authors': len(authors_list),
         'optimal_temperature': float(T_opt),
         'calibration_split': calibration_split,
+        'book_level': book_level,
     }
     print(f"  {'':18s}{'raw (T=1)':>12s}{'calibrated':>12s}")
     for k, label in [('map_accuracy', 'MAP accuracy'), ('avg_log_loss', 'Avg log-loss'),
                      ('avg_brier_score', 'Avg Brier')]:
         print(f"  {label:18s}{raw[k]:12.4f}{cal[k]:12.4f}")
     return metrics
+
+
+def validate_book_rule(raw_log, calibrated_log, test_pred_df, authors_list, output_suffix=""):
+    """
+    Apply the Madnun book-level procedure to the Test_6 books, whose authors are known.
+
+    Each Test book is aggregated exactly as a Madnun book (book_table: renormalised mean of chunk
+    log-posteriors), then judged by the decision rule (P > BOOK_P_THRESHOLD and
+    log BF > BOOK_LOG_BF_THRESHOLD). Answers: how often is the top author right, and how often does
+    the rule declare a confident attribution that is wrong?
+
+    Writes test6_book_results{sfx}.csv (calibrated) and test6_book_results_raw{sfx}.csv (T = 1),
+    one row per Test book with its true author. Returns summary counts for test6_metrics.json.
+    """
+    true_by_book = test_pred_df.groupby('book')['true_author'].agg(lambda s: s.iloc[0])
+    summary = {'p_threshold': BOOK_P_THRESHOLD, 'log_bf_threshold': BOOK_LOG_BF_THRESHOLD}
+    for scale, log_post in [('calibrated', calibrated_log), ('raw', raw_log)]:
+        df = book_table(log_post, test_pred_df, authors_list)
+        df.insert(1, 'true_author', df['book'].map(true_by_book))
+        df['correct'] = df['top_author'] == df['true_author']
+        df['passes_p'] = df['top_prob'] > BOOK_P_THRESHOLD
+        df['passes_bf'] = df['log_bayes_factor'] > BOOK_LOG_BF_THRESHOLD
+        df['confident'] = df['passes_p'] & df['passes_bf']
+        sfx = "" if scale == 'calibrated' else "_raw"
+        df.to_csv(PIPELINE_OUTPUT / f"test6_book_results{sfx}{output_suffix}.csv", index=False)
+        n_conf = int(df['confident'].sum())
+        n_conf_ok = int((df['confident'] & df['correct']).sum())
+        summary[scale] = {
+            'n_books': int(len(df)),
+            'book_accuracy': float(df['correct'].mean()),
+            'n_confident': n_conf,
+            'n_confident_correct': n_conf_ok,
+            'n_confident_wrong': n_conf - n_conf_ok,
+            'confident_precision': float(n_conf_ok / n_conf) if n_conf else None,
+            'n_wrong_books': int((~df['correct']).sum()),
+        }
+    c, r = summary['calibrated'], summary['raw']
+    print(f"\n  Book-level rule on Test books (P > {BOOK_P_THRESHOLD}, log BF > {BOOK_LOG_BF_THRESHOLD}):")
+    print(f"  {'':26s}{'raw (T=1)':>12s}{'calibrated':>12s}")
+    print(f"  {'books':26s}{r['n_books']:12d}{c['n_books']:12d}")
+    print(f"  {'top author correct':26s}{r['book_accuracy']:12.3f}{c['book_accuracy']:12.3f}")
+    print(f"  {'confident (passes rule)':26s}{r['n_confident']:12d}{c['n_confident']:12d}")
+    print(f"  {'confident but WRONG':26s}{r['n_confident_wrong']:12d}{c['n_confident_wrong']:12d}")
+    print(f"  ✓ Saved test6_book_results[_raw]{output_suffix}.csv")
+    return summary
 
 
 # ==============================================================================

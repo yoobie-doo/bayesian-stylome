@@ -192,6 +192,19 @@ if metrics:
     raw_files = ["madnun_chunk_logpost_raw.csv", "madnun_book_results_raw.csv"]
     missing = [f for f in raw_files if not (PIPELINE_OUTPUT / f).exists()]
     check(not missing, "raw (T = 1) Madnun outputs present" + (f"; missing {missing}" if missing else ""))
+    # 3d. Book-level decision rule validated on the Test books (same aggregation as Madnun)
+    print("\n3d. Book-level rule on the Test books")
+    for label, key in [("with_ikhwan", "test6_6author"), ("without_ikhwan", "test6_5author")]:
+        if key not in metrics:
+            continue
+        bl = metrics[key].get("book_level")
+        check(bl is not None, f"book-level Test validation present ({label})")
+        if bl:
+            c = bl["calibrated"]
+            print(f"  {label}: {c['n_books']} books, top author correct {c['book_accuracy']:.3f}, "
+                  f"{c['n_confident']} pass the rule, {c['n_confident_wrong']} of them wrong")
+            warn_if(c["n_confident_wrong"] > 0, f"no confident-but-wrong Test book ({label})",
+                    f"{c['n_confident_wrong']} Test book(s) pass the rule with the WRONG author ({label})")
 else:
     print("  SKIP test6_metrics.json not found (Module 3 not run yet)")
 
