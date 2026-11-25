@@ -43,7 +43,7 @@ set -euo pipefail
 # ----------------------------- EDIT THESE ------------------------------------
 # How to get a Python (>=3.9) with requirements.txt installed. Pick one:
 module load python/3.13.5
-source /shared/EL9/explorer/python/3.13.5/bin/python3.13
+source /home/nur.ay/venvs/stylome/bin/python
 # conda activate stylome
 SPLIT="${SPLIT:-chunk}"                    # chunk = old 80/20 chunk shuffle (step 2); book = book-level (step 3)
 DUPLICATES="${DUPLICATES:-drop}"           # book split only: drop | keep duplicate books in Train (ablation)
