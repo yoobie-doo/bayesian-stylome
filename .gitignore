@@ -4,6 +4,11 @@ __pycache__/
 delete/
 slurm/logs/*
 !slurm/logs/.gitkeep
-/stylometry/pipeline_output/
+/stylometry/pipeline_output/**
+!/stylometry/pipeline_output/**/
+!/stylometry/pipeline_output/**/*.json
+!/stylometry/pipeline_output/**/run_info.txt
+!/stylometry/pipeline_output/**/madnun_*.csv
+!/stylometry/pipeline_output/**/test6_*.csv
 /data/chunks.parquet
 /data/chunks.parquet.tmp.*
