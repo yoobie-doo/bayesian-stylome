@@ -32,18 +32,18 @@
 #SBATCH --array=0-1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
-#SBATCH --time=04:00:00
+#SBATCH --time=02:00:00
 #SBATCH --output=slurm/logs/%x_%A_%a.out
 #SBATCH --error=slurm/logs/%x_%A_%a.out
-#SBATCH --partition=short          # EDIT: your cluster's partition, then remove one '#'
+#SBATCH --partition=short*
 ##SBATCH --account=my_account       # EDIT: if your cluster requires an account
 
 set -euo pipefail
 
 # ----------------------------- EDIT THESE ------------------------------------
 # How to get a Python (>=3.9) with requirements.txt installed. Pick one:
-module load python/3.11
-# source "$HOME/venvs/stylome/bin/activate"
+module load python/3.13.5
+source "$HOME/venvs/stylome/bin/activate"
 # conda activate stylome
 SPLIT="${SPLIT:-chunk}"                    # chunk = old 80/20 chunk shuffle (step 2); book = book-level (step 3)
 DUPLICATES="${DUPLICATES:-drop}"           # book split only: drop | keep duplicate books in Train (ablation)
