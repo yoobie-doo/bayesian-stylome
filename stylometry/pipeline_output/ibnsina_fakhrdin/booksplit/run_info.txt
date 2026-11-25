@@ -1,0 +1,13 @@
+modules: 1 2 3
+chunk_set: ibnsina_fakhrdin
+run_name: booksplit
+settings: SPLIT=book DUPLICATES=drop
+split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 66d27a7c9243eb65107f80f1e840457e); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: drop
+texts_fingerprint: edf5f1fa7984cb9287a055690a9492130034bd0e3ea672d4f816132d89f5a33a
+git_commit: d4f2819d2204794cfe4040f14d8402b9005e7990
+git_uncommitted_changes: no
+slurm_job: 12142646_1
+host: c0625
+started: 2026-11-25T16:39:03-05:00
+versions: numpy 2.5.5, scipy 1.18.1, sklearn 1.9.1, umap 0.6.0, pyarrow 26.0.1
+finished: 2026-11-25T16:46:34-05:00

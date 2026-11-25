@@ -1,0 +1,52 @@
+{
+  "run_folder": "stylometry/pipeline_output/ibnsina_fakhrdin/booksplit_dupkept",
+  "checked_at": "2026-11-25T16:46:28",
+  "chunk_set": "ibnsina_fakhrdin",
+  "run_name": "booksplit_dupkept",
+  "split": "book",
+  "duplicates": "keep",
+  "chunks_per_split": {
+    "Train_6": 32901,
+    "Test_6": 9084,
+    "Cal_6": 4496,
+    "Train_5": 31464,
+    "Ikhwan_All": 1894,
+    "Madnun": 438
+  },
+  "temperature": {
+    "with_ikhwan": 5.800861834085871,
+    "without_ikhwan": 5.866655854568096,
+    "bounds": [
+      0.01,
+      10000.0
+    ],
+    "at_bound": {
+      "with_ikhwan": false,
+      "without_ikhwan": false
+    },
+    "fitted_on": {
+      "test6_6author": "Cal_6",
+      "test6_5author": "Cal_6"
+    }
+  },
+  "alpha0": {
+    "n": 77,
+    "min": 31.65521164345442,
+    "median": 1265.6131155829953,
+    "max": 2564.6010436662127,
+    "bounds": [
+      10.0,
+      10000.0
+    ],
+    "n_at_bound": 0,
+    "n_fallback": 0,
+    "per_author_view": "alpha0_summary.csv"
+  },
+  "compared_with": null,
+  "checks_passed": true,
+  "failures": [],
+  "warnings": [
+    "pooling fit gave zero weight to ['V3_pos'] (with_ikhwan)",
+    "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)"
+  ]
+}
