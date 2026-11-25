@@ -110,14 +110,23 @@ for m in ${MODULES}; do
     fi
 done
 
-# Task 0 submits the cross-chunk-set comparison, to run after both tasks succeed
+# Task 0 submits the cross-chunk-set comparison, to run after both tasks succeed.
+# It uses this job's own partition and account (a nested sbatch does not inherit them), and a
+# failure here only prints a warning: some clusters forbid submitting from compute nodes, and the
+# comparison can always be run by hand afterwards (command printed below).
 if [[ "${SLURM_ARRAY_TASK_ID}" == "0" ]]; then
-    sbatch --dependency=afterok:"${SLURM_ARRAY_JOB_ID}" --kill-on-invalid-dep=yes \
-        --job-name=stylome-compare --time=00:30:00 --mem=8G --cpus-per-task=1 \
-        --output="${PROJECT_ROOT}/slurm/logs/%x_%j.out" \
-        --export=ALL,RUN_NAME="${RUN_NAME}" \
-        --wrap="cd '${PROJECT_ROOT}/stylometry' && python check_run.py --chunk-set original \
-                --run-name '${RUN_NAME}' --compare 'ibnsina_fakhrdin/${RUN_NAME}'"
+    COMPARE_CMD="cd '${PROJECT_ROOT}/stylometry' && python check_run.py --chunk-set original --run-name '${RUN_NAME}' --compare 'ibnsina_fakhrdin/${RUN_NAME}'"
+    COMPARE_ARGS=(--dependency=afterok:"${SLURM_ARRAY_JOB_ID}" --kill-on-invalid-dep=yes
+                  --job-name=stylome-compare --time=00:30:00 --mem=8G --cpus-per-task=1
+                  --output="${PROJECT_ROOT}/slurm/logs/%x_%j.out"
+                  --export=ALL,RUN_NAME="${RUN_NAME}")
+    [[ -n "${SLURM_JOB_PARTITION:-}" ]] && COMPARE_ARGS+=(--partition="${SLURM_JOB_PARTITION}")
+    [[ -n "${SLURM_JOB_ACCOUNT:-}" ]] && COMPARE_ARGS+=(--account="${SLURM_JOB_ACCOUNT}")
+    if ! sbatch "${COMPARE_ARGS[@]}" --wrap="${COMPARE_CMD}"; then
+        echo "WARNING: could not submit the cross-chunk-set comparison job. Once both tasks have" >&2
+        echo "  finished, run it by hand (with the same Python environment):" >&2
+        echo "  ${COMPARE_CMD}" >&2
+    fi
 fi
 
 echo "=============================================================="
@@ -147,7 +156,7 @@ if [[ "${RUNS_MODULE_1}" == "1" ]]; then : > "${OUT_DIR}/run_info.txt"; else ech
     echo "run_name: ${RUN_NAME}"
     echo "settings: ${SETTINGS}"
     if [[ "${SPLIT}" == "book" ]]; then
-        echo "split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 $(md5sum "${PROJECT_ROOT}/stylometry/splits/book_split.csv" | cut -d' ' -f1)); Cal unused until step 4; duplicate books in Train: ${DUPLICATES}"
+        echo "split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 $(md5sum "${PROJECT_ROOT}/stylometry/splits/book_split.csv" | cut -d' ' -f1)); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: ${DUPLICATES}"
     else
         echo "split: chunk-level 80/20, seed 42 (pre-fix)"
     fi
