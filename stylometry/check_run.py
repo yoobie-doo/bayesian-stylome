@@ -37,7 +37,7 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import load_npz
 
-from config import PIPELINE_OUTPUT, PROJECT_ROOT, CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES
+from config import PIPELINE_OUTPUT, PROJECT_ROOT, CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES, CHUNK_WORDS
 from dirichlet_multinomial import ALPHA0_BOUNDS
 from attribution_engine import TEMPERATURE_BOUNDS, VIEW_NAMES as POOLED_VIEWS
 
@@ -61,7 +61,7 @@ def warn_if(bad, msg_ok, msg_bad):
     if bad:
         warnings.append(msg_bad)
 
-print(f"Checking {PIPELINE_OUTPUT}")
+print(f"Checking {PIPELINE_OUTPUT} ({CHUNK_WORDS}-word chunks)")
 
 # Book-level runs also have a Cal_6 split (42 matrices instead of 35)
 if (PIPELINE_OUTPUT / "Cal_6_metadata.csv").exists():
@@ -200,11 +200,18 @@ if metrics:
         bl = metrics[key].get("book_level")
         check(bl is not None, f"book-level Test validation present ({label})")
         if bl:
-            c = bl["calibrated"]
-            print(f"  {label}: {c['n_books']} books, top author correct {c['book_accuracy']:.3f}, "
-                  f"{c['n_confident']} pass the rule, {c['n_confident_wrong']} of them wrong")
-            warn_if(c["n_confident_wrong"] > 0, f"no confident-but-wrong Test book ({label})",
-                    f"{c['n_confident_wrong']} Test book(s) pass the rule with the WRONG author ({label})")
+            # The rule is applied on the raw (T = 1) book statistic (option A, 2026-11-25);
+            # runs from before that change have no "decision_scale" and are read the same way.
+            scale = bl.get("decision_scale", "raw")
+            for s in ("raw", "calibrated"):
+                c = bl[s]
+                print(f"  {label}, {s:10s}{' (decision)' if s == scale else '           '}: "
+                      f"{c['n_books']} books, top author correct {c['book_accuracy']:.3f}, "
+                      f"{c['n_confident']} pass the rule, {c['n_confident_wrong']} of them wrong")
+            c = bl[scale]
+            warn_if(c["n_confident_wrong"] > 0, f"no confident-but-wrong Test book ({label}, {scale})",
+                    f"{c['n_confident_wrong']} Test book(s) pass the rule with the WRONG author "
+                    f"({label}, {scale}): report it with the rule's precision")
 else:
     print("  SKIP test6_metrics.json not found (Module 3 not run yet)")
 
@@ -235,6 +242,7 @@ summary = {
     "checked_at": datetime.now().isoformat(timespec="seconds"),
     "chunk_set": CHUNK_SET, "run_name": RUN_NAME, "split": SPLIT,
     "duplicates": DUPLICATES if SPLIT == "book" else None,
+    "chunk_words": CHUNK_WORDS,
     "chunks_per_split": chunks_per_split,
     "temperature": {**T_fitted, "bounds": list(TEMPERATURE_BOUNDS), "at_bound": T_at_bound,
                     "fitted_on": {k: v.get("calibration_split") for k, v in metrics.items()}}

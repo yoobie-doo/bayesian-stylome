@@ -41,7 +41,12 @@ import itertools
 import random
 from collections import Counter, defaultdict
 
-from config import CANONICAL_AUTHORS, CHUNK_SET, PROJECT_ROOT
+from config import CANONICAL_AUTHORS, CHUNK_SET, PROJECT_ROOT, CHUNK_WORDS, BASE_CHUNK_WORDS
+
+# The split is defined on 300-word chunks; longer chunks get theirs from make_merged_split.py
+if CHUNK_WORDS != BASE_CHUNK_WORDS:
+    raise SystemExit(f"make_book_split.py builds the {BASE_CHUNK_WORDS}-word split only (CHUNK_WORDS is "
+                     f"{CHUNK_WORDS}). For longer chunks run: CHUNK_WORDS={CHUNK_WORDS} python make_merged_split.py")
 from make_chunks import load_chunks
 
 SEED = 42

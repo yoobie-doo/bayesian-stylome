@@ -63,12 +63,21 @@ DEFAULT_VIEW_WEIGHTS = {v: 1.0 / len(VIEW_NAMES) for v in VIEW_NAMES}
 # T ends up at a bound). Widened from (0.1, 10.0), which the optimum exceeded.
 TEMPERATURE_BOUNDS = (0.01, 10_000.0)
 
-# Book-level decision rule (applied to calibrated book posteriors): an attribution is "confident"
-# when the top author has P > BOOK_P_THRESHOLD and log BF (top vs runner-up) > BOOK_LOG_BF_THRESHOLD
-# (4.6 = ln 100, "decisive" on the Jeffreys scale). Validated on the Test_6 books
-# (test6_book_results*.csv) with the same aggregation used for the Madnun books.
+# Book-level decision rule: an attribution is "confident" when the top author has
+# P > BOOK_P_THRESHOLD and log BF (top vs runner-up) > BOOK_LOG_BF_THRESHOLD.
+#
+# Applied to the RAW (T = 1) book statistic (decided 2026-11-25, "option A"). The book statistic is
+# the renormalised mean of chunk log-posteriors, which does not accumulate evidence with book length;
+# on the calibrated scale (raw / T) no Test book can reach the thresholds (max log BF 1.68 at
+# T = 5.8), so a calibrated rule would call every book inconclusive by construction. On the raw
+# scale the thresholds are decision cut-offs, not probabilities (4.6 loses its Jeffreys meaning);
+# their reliability is the empirical precision on the Test books (test6_book_results_raw*.csv).
+# The choice of scale was made after seeing the Test results (disclosed in the paper). Calibrated
+# book values are still written and reported. A book-level calibration fitted on Cal books
+# (evidence summed and scaled by c * n^gamma) is future work ("option B").
 BOOK_P_THRESHOLD = 0.85
 BOOK_LOG_BF_THRESHOLD = 4.6
+BOOK_DECISION_SCALE = "raw"
 
 
 # ==============================================================================
@@ -527,7 +536,8 @@ def validate_book_rule(raw_log, calibrated_log, test_pred_df, authors_list, outp
     one row per Test book with its true author. Returns summary counts for test6_metrics.json.
     """
     true_by_book = test_pred_df.groupby('book')['true_author'].agg(lambda s: s.iloc[0])
-    summary = {'p_threshold': BOOK_P_THRESHOLD, 'log_bf_threshold': BOOK_LOG_BF_THRESHOLD}
+    summary = {'p_threshold': BOOK_P_THRESHOLD, 'log_bf_threshold': BOOK_LOG_BF_THRESHOLD,
+               'decision_scale': BOOK_DECISION_SCALE}
     for scale, log_post in [('calibrated', calibrated_log), ('raw', raw_log)]:
         df = book_table(log_post, test_pred_df, authors_list)
         df.insert(1, 'true_author', df['book'].map(true_by_book))
@@ -549,7 +559,8 @@ def validate_book_rule(raw_log, calibrated_log, test_pred_df, authors_list, outp
             'n_wrong_books': int((~df['correct']).sum()),
         }
     c, r = summary['calibrated'], summary['raw']
-    print(f"\n  Book-level rule on Test books (P > {BOOK_P_THRESHOLD}, log BF > {BOOK_LOG_BF_THRESHOLD}):")
+    print(f"\n  Book-level rule on Test books (P > {BOOK_P_THRESHOLD}, log BF > {BOOK_LOG_BF_THRESHOLD}; "
+          f"decision scale: {BOOK_DECISION_SCALE}):")
     print(f"  {'':26s}{'raw (T=1)':>12s}{'calibrated':>12s}")
     print(f"  {'books':26s}{r['n_books']:12d}{c['n_books']:12d}")
     print(f"  {'top author correct':26s}{r['book_accuracy']:12.3f}{c['book_accuracy']:12.3f}")

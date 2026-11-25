@@ -17,3 +17,4 @@ slurm/logs/*
 !/stylometry/pipeline_output/**/ikhwan_discipline_crosswalk.csv
 /data/chunks.parquet
 /data/chunks.parquet.tmp.*
+/data/chunks_w*.parquet*

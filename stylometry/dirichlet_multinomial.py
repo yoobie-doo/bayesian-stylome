@@ -33,7 +33,7 @@ warnings.filterwarnings('ignore')
 # ==============================================================================
 # CONFIGURATION
 # ==============================================================================
-from config import PIPELINE_OUTPUT
+from config import PIPELINE_OUTPUT, CHUNK_WORDS
 ALPHA0_BOUNDS = (10.0, 10000.0)  # Bounds for α₀ optimization
 EPSILON = 1e-6  # Small constant to prevent zero α values
 VIEW_NAMES = [
@@ -344,7 +344,12 @@ def main():
         n_chunks = (train_authors == author).sum()
         print(f"  {author}: {n_chunks} chunks")
 
-    MIN_CHUNKS_FOR_ESTIMATION = 300
+    # Minimum training text for estimating alpha0, in WORDS (90,000 = 300 chunks of 300 words), so
+    # that longer chunks (CHUNK_WORDS = 600, 900) do not push small authors onto the fallback.
+    MIN_WORDS_FOR_ESTIMATION = 90_000
+    MIN_CHUNKS_FOR_ESTIMATION = -(-MIN_WORDS_FOR_ESTIMATION // CHUNK_WORDS)   # ceil
+    print(f"\n  alpha0 estimated for authors with >= {MIN_CHUNKS_FOR_ESTIMATION} training chunks "
+          f"({MIN_WORDS_FOR_ESTIMATION:,} words at {CHUNK_WORDS} words per chunk); fallback 100 otherwise")
     for author in unique_authors:
         print(f"\n{'─' * 70}")
         print(f"Author: {author}")

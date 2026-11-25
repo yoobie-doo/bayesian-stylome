@@ -14,6 +14,11 @@ reproduce all of them byte for byte): collapse all whitespace, split on spaces, 
 consecutive 300-word pieces chunk_0001, chunk_0002, ... (the last piece may be shorter). .txt and
 .pos files are chunked the same way and must give the same number of chunks.
 
+Chunk length: CHUNK_WORDS (config.py; default 300). With CHUNK_WORDS = k * 300 the file is
+data/chunks_w<N>.parquet, and chunk j is exactly 300-word chunks (j-1)k+1 .. jk joined (cutting
+starts at word 0 in both cases); make_merged_split.py relies on this.
+    CHUNK_WORDS=900 python make_chunks.py --if-needed
+
 Table columns: layer, author, book, chunk_id, text, pos (pos is None if the book has no .pos file).
 A chunk set = the rows of layer "common" plus the rows of its own layer.
 
@@ -32,9 +37,9 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from config import CHUNKS_FILE, TEXTS_DIR
+from config import CHUNKS_FILE, TEXTS_DIR, CHUNK_WORDS
 
-CHUNK_SIZE = 300
+CHUNK_SIZE = CHUNK_WORDS
 COMMON = "common"
 COLUMNS = ["layer", "author", "book", "chunk_id", "text", "pos"]
 
@@ -98,6 +103,17 @@ def stored_fingerprint(path=CHUNKS_FILE):
     return meta.get(b"texts_fingerprint", b"").decode() or None
 
 
+def stored_chunk_size(path=CHUNKS_FILE):
+    if not path.exists():
+        return None
+    meta = pq.read_schema(path).metadata or {}
+    return int(meta.get(b"chunk_size", b"0").decode() or 0) or None
+
+
+def up_to_date(path=CHUNKS_FILE):
+    return stored_fingerprint(path) == texts_fingerprint() and stored_chunk_size(path) == CHUNK_SIZE
+
+
 def load_chunks(chunk_set, path=CHUNKS_FILE, texts_dir=TEXTS_DIR):
     """
     All chunks of one chunk set (layer common + the set's own layer), sorted by
@@ -108,6 +124,9 @@ def load_chunks(chunk_set, path=CHUNKS_FILE, texts_dir=TEXTS_DIR):
     if stored_fingerprint(path) != texts_fingerprint(texts_dir):
         raise SystemExit(f"{path} was built from different texts than {texts_dir}. "
                          f"Rebuild it with: python stylometry/make_chunks.py")
+    if stored_chunk_size(path) != CHUNK_SIZE:
+        raise SystemExit(f"{path} has {stored_chunk_size(path)}-word chunks, but CHUNK_WORDS is {CHUNK_SIZE}. "
+                         f"Rebuild it with: CHUNK_WORDS={CHUNK_SIZE} python stylometry/make_chunks.py")
     df = pd.read_parquet(path, filters=[("layer", "in", [COMMON, chunk_set])])
     if not (df.layer == chunk_set).any():
         raise SystemExit(f"Chunk set '{chunk_set}' has no texts in {texts_dir / chunk_set}")
@@ -119,7 +138,7 @@ if __name__ == "__main__":
     parser.add_argument("--if-needed", action="store_true",
                         help="build only if the file is missing or was built from other texts")
     args, _ = parser.parse_known_args()
-    if args.if_needed and stored_fingerprint() == texts_fingerprint():
+    if args.if_needed and up_to_date():
         print(f"{CHUNKS_FILE} is up to date")
     else:
         build()

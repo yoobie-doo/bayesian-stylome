@@ -7,6 +7,9 @@
 #     SPLIT=book RUN_NAME=booksplit sbatch slurm/run_pipeline.sbatch    # step 3
 #     SPLIT=book DUPLICATES=keep RUN_NAME=booksplit_dupkept sbatch slurm/run_pipeline.sbatch
 #                                                   # ablation: duplicate books kept in Train
+#     SPLIT=book CHUNK_WORDS=900 RUN_NAME=booksplit_w900 MODULES="1 2 3" sbatch slurm/run_pipeline.sbatch
+#                                                   # chunk-length check (600 or 900 words); needs
+#                                                   # splits/book_split_w900.csv (make_merged_split.py)
 #
 # Step 3 needs stylometry/splits/book_split.csv (python stylometry/make_book_split.py).
 # Module 1 reads data/chunks.parquet (not in git). Jobs that run Module 1 build it from data/texts/
@@ -50,11 +53,12 @@ DUPLICATES="${DUPLICATES:-drop}"           # book split only: drop | keep duplic
 RUN_NAME="${RUN_NAME:-chunksplit_prefix}"   # label for this run (step 2c: "chunk-level split, pre-fix")
 OVERWRITE="${OVERWRITE:-0}"                # 1 = allow writing into an existing non-empty run folder
 MODULES="${MODULES:-1 2 3}"              # which modules to run, e.g. "1 2 3", then later "4"
+CHUNK_WORDS="${CHUNK_WORDS:-300}"          # words per chunk: 300 (main), or 600 / 900 (chunk-length check)
 # -----------------------------------------------------------------------------
 
 CHUNK_SETS=(original ibnsina_fakhrdin)
 export CHUNK_SET="${CHUNK_SETS[$SLURM_ARRAY_TASK_ID]}"
-export RUN_NAME SPLIT DUPLICATES
+export RUN_NAME SPLIT DUPLICATES CHUNK_WORDS
 
 MODULE_NAMES=([1]=feature_engineering [2]=dirichlet_multinomial [3]=attribution_engine [4]=mixture_modeling)
 # Each module's main input, and the module that produces it (checked if that module is not in this job)
@@ -65,6 +69,17 @@ for m in ${MODULES}; do
 done
 RUNS_MODULE_1=0; [[ " ${MODULES} " == *" 1 "* ]] && RUNS_MODULE_1=1
 SETTINGS="SPLIT=${SPLIT} DUPLICATES=$([[ "${SPLIT}" == "book" ]] && echo "${DUPLICATES}" || echo n/a)"
+if ! [[ "${CHUNK_WORDS}" =~ ^[0-9]+$ ]] || (( CHUNK_WORDS < 300 || CHUNK_WORDS % 300 != 0 )); then
+    echo "ERROR: CHUNK_WORDS must be a multiple of 300 (300, 600, 900, ...), got '${CHUNK_WORDS}'." >&2
+    exit 1
+fi
+# Chunk length is part of the settings only when it is not the default (keeps 300-word runs continuable)
+[[ "${CHUNK_WORDS}" != "300" ]] && SETTINGS="${SETTINGS} CHUNK_WORDS=${CHUNK_WORDS}"
+# Module 4 maps Ikhwan chunks to treatises by 300-word chunk id; it is not defined for longer chunks
+if [[ "${CHUNK_WORDS}" != "300" && " ${MODULES} " == *" 4 "* ]]; then
+    echo "ERROR: Module 4 needs 300-word chunks (treatise map); CHUNK_WORDS is ${CHUNK_WORDS}." >&2
+    exit 1
+fi
 
 PROJECT_ROOT="${SLURM_SUBMIT_DIR}"
 if [[ ! -f "${PROJECT_ROOT}/stylometry/config.py" ]]; then
@@ -119,7 +134,7 @@ if [[ "${SLURM_ARRAY_TASK_ID}" == "0" ]]; then
     COMPARE_ARGS=(--dependency=afterok:"${SLURM_ARRAY_JOB_ID}" --kill-on-invalid-dep=yes
                   --job-name=stylome-compare --time=00:30:00 --mem=8G --cpus-per-task=1
                   --output="${PROJECT_ROOT}/slurm/logs/%x_%j.out"
-                  --export=ALL,RUN_NAME="${RUN_NAME}")
+                  --export=ALL,RUN_NAME="${RUN_NAME}",CHUNK_WORDS="${CHUNK_WORDS}")
     [[ -n "${SLURM_JOB_PARTITION:-}" ]] && COMPARE_ARGS+=(--partition="${SLURM_JOB_PARTITION}")
     [[ -n "${SLURM_JOB_ACCOUNT:-}" ]] && COMPARE_ARGS+=(--account="${SLURM_JOB_ACCOUNT}")
     if ! sbatch "${COMPARE_ARGS[@]}" --wrap="${COMPARE_CMD}"; then
@@ -133,6 +148,7 @@ echo "=============================================================="
 echo "Chunk set : ${CHUNK_SET}"
 echo "Run name  : ${RUN_NAME}"
 echo "Split     : ${SPLIT}$([[ "${SPLIT}" == "book" ]] && echo ", duplicates ${DUPLICATES}")"
+echo "Chunks    : ${CHUNK_WORDS} words"
 echo "Modules   : ${MODULES}$([[ "${RUNS_MODULE_1}" == "0" ]] && echo "  (continuing an existing run)")"
 echo "Outputs   : ${OUT_DIR}"
 echo "Job       : ${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID} on $(hostname), ${SLURM_CPUS_PER_TASK} CPUs"
@@ -140,10 +156,16 @@ echo "Python    : $(command -v python) ($(python --version 2>&1))"
 echo "Started   : $(date)"
 echo "=============================================================="
 
-# Module 1 reads data/chunks.parquet: build it from data/texts/ if missing or out of date (~10 s).
-# Both array tasks may do this at the same time; make_chunks.py writes atomically, so that is safe.
+# Module 1 reads data/chunks.parquet (data/chunks_w<N>.parquet for CHUNK_WORDS != 300): build it
+# from data/texts/ if missing or out of date (~10 s). Both array tasks may do this at the same time;
+# make_chunks.py writes atomically, so that is safe.
+BOOK_SPLIT_FILE="${PROJECT_ROOT}/stylometry/splits/book_split$([[ "${CHUNK_WORDS}" != "300" ]] && echo "_w${CHUNK_WORDS}").csv"
 if [[ "${RUNS_MODULE_1}" == "1" ]]; then
     python make_chunks.py --if-needed
+    if [[ "${SPLIT}" == "book" && ! -f "${BOOK_SPLIT_FILE}" ]]; then
+        echo "ERROR: ${BOOK_SPLIT_FILE} not found (CHUNK_WORDS=${CHUNK_WORDS} python make_merged_split.py)." >&2
+        exit 1
+    fi
 fi
 
 # Record what produced these outputs (step 8d): new file for a new run, appended for a continuation
@@ -156,10 +178,11 @@ if [[ "${RUNS_MODULE_1}" == "1" ]]; then : > "${OUT_DIR}/run_info.txt"; else ech
     echo "run_name: ${RUN_NAME}"
     echo "settings: ${SETTINGS}"
     if [[ "${SPLIT}" == "book" ]]; then
-        echo "split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 $(md5sum "${PROJECT_ROOT}/stylometry/splits/book_split.csv" | cut -d' ' -f1)); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: ${DUPLICATES}"
+        echo "split: book-level Train/Cal/Test 70/10/20 (splits/$(basename "${BOOK_SPLIT_FILE}"), md5 $(md5sum "${BOOK_SPLIT_FILE}" | cut -d' ' -f1)); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: ${DUPLICATES}"
     else
         echo "split: chunk-level 80/20, seed 42 (pre-fix)"
     fi
+    echo "chunk_words: ${CHUNK_WORDS}"
     echo "texts_fingerprint: $(python -c 'from make_chunks import texts_fingerprint; print(texts_fingerprint())')"
     echo "git_commit: $(git -C "${PROJECT_ROOT}" rev-parse HEAD 2>/dev/null || echo unknown)"
     if git_status="$(git -C "${PROJECT_ROOT}" status --porcelain --untracked-files=no 2>/dev/null)"; then
