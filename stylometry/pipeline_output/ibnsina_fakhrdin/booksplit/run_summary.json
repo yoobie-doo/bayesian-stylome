@@ -1,6 +1,6 @@
 {
   "run_folder": "stylometry/pipeline_output/ibnsina_fakhrdin/booksplit",
-  "checked_at": "2026-11-25T16:46:34",
+  "checked_at": "2026-11-25T17:49:34",
   "chunk_set": "ibnsina_fakhrdin",
   "run_name": "booksplit",
   "split": "book",
@@ -14,8 +14,8 @@
     "Madnun": 438
   },
   "temperature": {
-    "with_ikhwan": 5.804379609157193,
-    "without_ikhwan": 5.880698070919724,
+    "with_ikhwan": 5.804379609157194,
+    "without_ikhwan": 5.880698070919853,
     "bounds": [
       0.01,
       10000.0

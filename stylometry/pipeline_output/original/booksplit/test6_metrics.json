@@ -15,12 +15,34 @@
     },
     "n_test_chunks": 9084,
     "n_authors": 11,
-    "optimal_temperature": 5.804379609157194,
+    "optimal_temperature": 5.804379609157193,
     "calibration_split": "Cal_6",
+    "book_level": {
+      "p_threshold": 0.85,
+      "log_bf_threshold": 4.6,
+      "calibrated": {
+        "n_books": 31,
+        "book_accuracy": 0.6774193548387096,
+        "n_confident": 0,
+        "n_confident_correct": 0,
+        "n_confident_wrong": 0,
+        "confident_precision": null,
+        "n_wrong_books": 10
+      },
+      "raw": {
+        "n_books": 31,
+        "book_accuracy": 0.6774193548387096,
+        "n_confident": 14,
+        "n_confident_correct": 13,
+        "n_confident_wrong": 1,
+        "confident_precision": 0.9285714285714286,
+        "n_wrong_books": 10
+      }
+    },
     "pooling": {
       "beta": {
-        "V1_char": 0.02143293248886706,
-        "V2_stop": 0.15085076832600808,
+        "V1_char": 0.021432932488867063,
+        "V2_stop": 0.1508507683260081,
         "V3_pos": 0.0
       },
       "per_view_temperature": {
@@ -28,33 +50,55 @@
         "V2_stop": 3.543329764194865,
         "V3_pos": 14.79023340804931
       },
-      "cal_nll": 1.5045524025322738,
+      "cal_nll": 1.5045524025322736,
       "n_chunks": 4496,
       "fitted_on": "Cal_6"
     }
   },
   "test6_5author": {
     "map_accuracy": 0.6150159744408946,
-    "avg_log_loss": 1.247581344093488,
-    "avg_brier_score": 0.5575342357240628,
+    "avg_log_loss": 1.2475813440934875,
+    "avg_brier_score": 0.5575342357240625,
     "raw": {
       "map_accuracy": 0.6150159744408946,
-      "avg_log_loss": 2.6028779174746197,
-      "avg_brier_score": 0.6221208197063356
+      "avg_log_loss": 2.602877917474578,
+      "avg_brier_score": 0.6221208197063335
     },
     "calibrated": {
       "map_accuracy": 0.6150159744408946,
-      "avg_log_loss": 1.247581344093488,
-      "avg_brier_score": 0.5575342357240628
+      "avg_log_loss": 1.2475813440934875,
+      "avg_brier_score": 0.5575342357240625
     },
     "n_test_chunks": 8764,
     "n_authors": 10,
-    "optimal_temperature": 5.880698070919853,
+    "optimal_temperature": 5.880698070919724,
     "calibration_split": "Cal_6",
+    "book_level": {
+      "p_threshold": 0.85,
+      "log_bf_threshold": 4.6,
+      "calibrated": {
+        "n_books": 30,
+        "book_accuracy": 0.6666666666666666,
+        "n_confident": 0,
+        "n_confident_correct": 0,
+        "n_confident_wrong": 0,
+        "confident_precision": null,
+        "n_wrong_books": 10
+      },
+      "raw": {
+        "n_books": 30,
+        "book_accuracy": 0.6666666666666666,
+        "n_confident": 12,
+        "n_confident_correct": 11,
+        "n_confident_wrong": 1,
+        "confident_precision": 0.9166666666666666,
+        "n_wrong_books": 10
+      }
+    },
     "pooling": {
       "beta": {
-        "V1_char": 0.020265792355166196,
-        "V2_stop": 0.14978204685375632,
+        "V1_char": 0.020265792355166148,
+        "V2_stop": 0.1497820468537601,
         "V3_pos": 0.0
       },
       "per_view_temperature": {
@@ -62,7 +106,7 @@
         "V2_stop": 3.6357385682835335,
         "V3_pos": 14.716468560701651
       },
-      "cal_nll": 1.4514384827993903,
+      "cal_nll": 1.45143848279939,
       "n_chunks": 4362,
       "fitted_on": "Cal_6"
     }

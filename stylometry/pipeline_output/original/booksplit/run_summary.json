@@ -1,6 +1,6 @@
 {
   "run_folder": "stylometry/pipeline_output/original/booksplit",
-  "checked_at": "2026-11-25T16:48:12",
+  "checked_at": "2026-11-25T17:50:36",
   "chunk_set": "original",
   "run_name": "booksplit",
   "split": "book",
@@ -14,8 +14,8 @@
     "Madnun": 438
   },
   "temperature": {
-    "with_ikhwan": 5.804379609157194,
-    "without_ikhwan": 5.880698070919853,
+    "with_ikhwan": 5.804379609157193,
+    "without_ikhwan": 5.880698070919724,
     "bounds": [
       0.01,
       10000.0
@@ -42,7 +42,7 @@
     "n_fallback": 0,
     "per_author_view": "alpha0_summary.csv"
   },
-  "compared_with": "ibnsina_fakhrdin/booksplit",
+  "compared_with": null,
   "checks_passed": true,
   "failures": [],
   "warnings": [
