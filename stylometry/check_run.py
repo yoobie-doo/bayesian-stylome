@@ -11,6 +11,9 @@ Checks:
      the block-split books.
   2. Base frequencies sum to 1 for every author x view.
   3. No alpha0 estimate sits at (within 1% of) the optimizer bounds or at the 100.0 fallback.
+  3c. After Module 3: T (with and without Ikhwan) was fitted on Cal_6 for book-level runs (Test_6
+     for chunk-level runs); view_weights.json holds exactly the pooled views and sums to 1; the raw
+     (T = 1) Madnun outputs exist.
   4. With --compare <chunk set>/<run name>: all non-Madnun matrices and alpha0 values are identical
      to the other run. The canonical folders are the same in both chunk sets, so they should be.
 Exits with status 1 if any check fails.
@@ -35,7 +38,7 @@ from scipy.sparse import load_npz
 
 from config import PIPELINE_OUTPUT, PROJECT_ROOT, CHUNK_SET, RUN_NAME, SPLIT, DUPLICATES
 from dirichlet_multinomial import ALPHA0_BOUNDS
-from attribution_engine import TEMPERATURE_BOUNDS
+from attribution_engine import TEMPERATURE_BOUNDS, VIEW_NAMES as POOLED_VIEWS
 
 SPLITS = ["Train_6", "Test_6", "Train_5", "Ikhwan_All", "Madnun"]
 VIEWS = ["V1_char", "V2_stop", "V3_pos", "V4_stop_pos", "V5_stop_char", "V6_pos_char", "V7_all"]
@@ -162,6 +165,22 @@ if metrics:
         T_at_bound[label] = bool(T <= t_lo * 1.01 or T >= t_hi * 0.99)
         warn_if(T_at_bound[label], f"T {label} = {T:.3f}, inside bounds {TEMPERATURE_BOUNDS}",
                 f"T {label} = {T:.3f} is at the bound of {TEMPERATURE_BOUNDS}: the best T may lie outside it")
+    # 3c. Step 4: book-level runs must fit T and the view weights on Cal_6, never on Test_6
+    print("\n3c. Calibration split and view weights")
+    cal_split = {label: metrics.get(key, {}).get("calibration_split")
+                 for label, key in [("with_ikhwan", "test6_6author"), ("without_ikhwan", "test6_5author")]
+                 if key in metrics}
+    expected = "Cal_6" if SPLIT == "book" else "Test_6"
+    for label, used in cal_split.items():
+        check(used == expected, f"T {label} fitted on {used} (expected {expected})")
+    weights_path = PIPELINE_OUTPUT / "view_weights.json"
+    if weights_path.exists():
+        w = json.loads(weights_path.read_text())
+        check(sorted(w) == sorted(POOLED_VIEWS) and np.isclose(sum(w.values()), 1.0),
+              f"view_weights.json has the pooled views {POOLED_VIEWS}, summing to 1 (got {sorted(w)})")
+    raw_files = ["madnun_chunk_logpost_raw.csv", "madnun_book_results_raw.csv"]
+    missing = [f for f in raw_files if not (PIPELINE_OUTPUT / f).exists()]
+    check(not missing, "raw (T = 1) Madnun outputs present" + (f"; missing {missing}" if missing else ""))
 else:
     print("  SKIP test6_metrics.json not found (Module 3 not run yet)")
 
@@ -193,7 +212,8 @@ summary = {
     "chunk_set": CHUNK_SET, "run_name": RUN_NAME, "split": SPLIT,
     "duplicates": DUPLICATES if SPLIT == "book" else None,
     "chunks_per_split": chunks_per_split,
-    "temperature": {**T_fitted, "bounds": list(TEMPERATURE_BOUNDS), "at_bound": T_at_bound}
+    "temperature": {**T_fitted, "bounds": list(TEMPERATURE_BOUNDS), "at_bound": T_at_bound,
+                    "fitted_on": {k: v.get("calibration_split") for k, v in metrics.items()}}
                    if metrics else None,
     "alpha0": {"n": int(a0.size), "min": float(a0.min()), "median": float(np.median(a0)),
                "max": float(a0.max()), "bounds": list(ALPHA0_BOUNDS),
