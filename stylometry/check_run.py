@@ -13,7 +13,8 @@ Checks:
   3. No alpha0 estimate sits at (within 1% of) the optimizer bounds or at the 100.0 fallback.
   3c. After Module 3: T (with and without Ikhwan) was fitted on Cal_6 for book-level runs (Test_6
      for chunk-level runs); view_weights.json holds exactly the pooled views and sums to 1; the raw
-     (T = 1) Madnun outputs exist.
+     (T = 1) Madnun outputs exist; the fitted pooling coefficients are recorded (warns if a view
+     got zero weight).
   4. With --compare <chunk set>/<run name>: all non-Madnun matrices and alpha0 values are identical
      to the other run. The canonical folders are the same in both chunk sets, so they should be.
 Exits with status 1 if any check fails.
@@ -178,6 +179,16 @@ if metrics:
         w = json.loads(weights_path.read_text())
         check(sorted(w) == sorted(POOLED_VIEWS) and np.isclose(sum(w.values()), 1.0),
               f"view_weights.json has the pooled views {POOLED_VIEWS}, summing to 1 (got {sorted(w)})")
+    for label, key in [("with_ikhwan", "test6_6author"), ("without_ikhwan", "test6_5author")]:
+        pool = metrics.get(key, {}).get("pooling")
+        if key in metrics:
+            check(pool is not None and sum(pool["beta"].values()) > 0,
+                  f"fitted pooling coefficients present ({label})"
+                  + (f": beta {{{', '.join(f'{v}: {b:.4g}' for v, b in pool['beta'].items())}}}" if pool else ""))
+            if pool:
+                zero = [v for v, b in pool["beta"].items() if b == 0]
+                warn_if(bool(zero), f"no view dropped by the pooling fit ({label})",
+                        f"pooling fit gave zero weight to {zero} ({label})")
     raw_files = ["madnun_chunk_logpost_raw.csv", "madnun_book_results_raw.csv"]
     missing = [f for f in raw_files if not (PIPELINE_OUTPUT / f).exists()]
     check(not missing, "raw (T = 1) Madnun outputs present" + (f"; missing {missing}" if missing else ""))

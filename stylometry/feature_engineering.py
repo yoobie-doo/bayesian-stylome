@@ -161,19 +161,20 @@ stop_set = load_stopwords(STOPWORDS_PATH)
 # View A: Character 4-grams (analyzer='char' captures spaces/sub-word habits)
 vec_char = CountVectorizer(analyzer='char', ngram_range=(4, 4), max_features=MAX_CHAR)
 
-# View B: Stop-word n-grams (Filters to stopwords, then extracts bigrams/trigrams)
+# View B: Stop-word trigrams (filters to stopwords, then extracts trigrams). Trigrams only
+# (2026-11-25): with ngram_range (2, 3) every trigram's two bigrams were counted as extra evidence.
 vec_stop = CountVectorizer(
     tokenizer=make_stopword_tokenizer(stop_set), 
     token_pattern=None, 
-    ngram_range=(2, 3), 
+    ngram_range=(3, 3), 
     max_features=MAX_STOP
 )
 
-# View C: POS tag n-grams (Extracts bigrams/trigrams from POS sequences)
+# View C: POS tag trigrams (trigrams only, as for View B)
 vec_pos = CountVectorizer(
     tokenizer=whitespace_tokenizer, 
     token_pattern=None, 
-    ngram_range=(2, 3), 
+    ngram_range=(3, 3), 
     max_features=MAX_POS
 )
 

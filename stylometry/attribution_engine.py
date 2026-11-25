@@ -6,7 +6,8 @@ fuses multiview posteriors via log-linear pooling, aggregates to
 book level, and computes uncertainty metrics (entropy, Bayes factors).
 Also runs the "blurry collective" control (with vs without Ikhwan al-Safa).
 
-Calibration (step 4): the view weights and the temperature T are fitted on Cal_6 and then held
+Calibration (step 4): the pooling coefficients beta_m (one per view; they set both the view weights
+and the temperature, see fit_pooling_weights) are fitted on Cal_6 and then held
 fixed for Test_6 and the Madnun texts, so no reported Test metric is computed on data they were
 fitted to. Chunk-level runs have no Cal_6 and fall back to fitting on Test_6 (pre-fix baseline
 only); test6_metrics.json records which split was used ("calibration_split").
@@ -27,7 +28,7 @@ Outputs ("" = all authors, "_5author" = without Ikhwan):
  - madnun_book_results_raw{,_5author}.csv    raw (T = 1) book-level results
  - test6_chunk_predictions_{6,5}author.csv
  - test6_metrics.json                        raw and calibrated Test metrics, T, calibration split
- - view_weights.json
+ - view_weights.json, view_weights_5author.json   normalised beta (T = 1 / sum(beta))
 """
 
 import numpy as np
@@ -51,8 +52,7 @@ from config import PIPELINE_OUTPUT
 # Views V4-V7 concatenate V1-V3, so pooling all seven counted each base space in four of the
 # seven views. Modules 1 and 2 still build and estimate all seven (Module 4 uses V7_all).
 VIEW_NAMES = ["V1_char", "V2_stop", "V3_pos"]
-# Default equal weights for log-linear pooling.
-# Can be overridden by entropy-based weighting from Test_6.
+# Default equal weights for log-linear pooling (unused by main(): weights are fitted on Cal_6).
 DEFAULT_VIEW_WEIGHTS = {v: 1.0 / len(VIEW_NAMES) for v in VIEW_NAMES}
 
 # Search range for the temperature T, searched on a log10 scale (check_run.py warns if the fitted
@@ -336,7 +336,7 @@ def optimize_and_apply_temperature(fused_log_posteriors, true_indices=None, T_op
     return calibrated_posteriors, calibrated_log_posteriors, T_opt
 
 # ==============================================================================
-# PER-SPLIT SCORING (scored once, reused for weights, T and metrics)
+# PER-SPLIT SCORING (scored once, reused for the pooling fit and the metrics)
 # ==============================================================================
 def score_views(matrices, profiles, alpha0_dict, authors_list):
     """Per-view log-posteriors {view: (C, K)} for every chunk, uniform prior over authors_list."""
@@ -366,40 +366,71 @@ def labelled_rows(split_authors, authors_list):
 
 
 # ==============================================================================
-# VIEW WEIGHTS AND TEMPERATURE (fitted on the calibration split)
+# POOLING COEFFICIENTS: VIEW WEIGHTS AND TEMPERATURE (fitted on the calibration split)
 # ==============================================================================
-def compute_entropy_based_weights(view_log_posteriors, split_name):
+def fit_pooling_weights(view_log_posteriors, split_authors, authors_list, split_name):
     """
-    View weights inversely proportional to the mean posterior entropy of each view on split_name
-    (Cal_6 for book-level runs). Lower entropy -> higher weight. Weights sum to 1.
+    Fitted log-linear pooling (2026-11-25; replaces inverse-entropy weights + a single T).
+
+    Fits one non-negative coefficient per view, beta_m, by minimising the negative log-likelihood
+    of the true author on split_name (Cal_6 for book-level runs):
+
+        log P(a | x) = sum_m beta_m * log P_m(a | x) - log Z
+
+    The NLL is convex in beta (log-sum-exp of a linear function), so the optimum is global. Each
+    beta_m both calibrates its view and weights it by how well it predicts; inverse-entropy weights
+    instead rewarded the most overconfident view.
+
+    Returned in the form the rest of the module uses:
+        weights_m = beta_m / sum(beta)   (sum to 1: the "raw", T = 1 pooled posterior)
+        T         = 1 / sum(beta)        (calibrated = raw / T, i.e. exactly the fitted pool)
+    Also returns a diagnostic dict: beta, and each view's own temperature fitted alone.
     """
-    print(f"\nComputing entropy-based view weights from {split_name}...")
-    view_entropies = {}
-    for view in VIEW_NAMES:
-        posteriors = np.exp(view_log_posteriors[view])
-        avg_entropy = float(np.mean([compute_entropy(p) for p in posteriors]))
-        view_entropies[view] = avg_entropy
-        print(f"  {view}: avg entropy = {avg_entropy:.4f} nats")
+    from scipy.optimize import minimize
 
-    inv_entropies = {v: 1.0 / (e + 1e-10) for v, e in view_entropies.items()}
-    total = sum(inv_entropies.values())
-    weights = {v: ie / total for v, ie in inv_entropies.items()}
-    print("\n  Normalized weights:")
-    for v, w in weights.items():
-        print(f"    {v}: {w:.4f}")
-    return weights
-
-
-def fit_temperature(view_log_posteriors, split_authors, authors_list, weights, split_name):
-    """Fit T by minimising NLL of the fused posteriors on split_name (true author among candidates)."""
     mask, true_idx = labelled_rows(split_authors, authors_list)
     if mask.sum() == 0:
         raise SystemExit(f"ERROR: no {split_name} chunks belong to the candidate authors.")
-    print(f"\n  Fitting T on {split_name} ({mask.sum()} chunks, {len(authors_list)} authors)...")
-    fused = {v: lp[mask] for v, lp in view_log_posteriors.items()}
-    _, fused_log = fuse_views_multiview(fused, weights)
-    _, _, T_opt = optimize_and_apply_temperature(fused_log, true_indices=true_idx)
-    return T_opt
+    n = int(mask.sum())
+    L = np.stack([view_log_posteriors[v][mask] for v in VIEW_NAMES])   # (M, n, K)
+    rows = np.arange(n)
+    print(f"\n  Fitting pooling coefficients on {split_name} ({n} chunks, {len(authors_list)} authors)...")
+
+    def nll_and_grad(beta):
+        fused = np.tensordot(beta, L, axes=1)                            # (n, K)
+        log_p = fused - logsumexp(fused, axis=1, keepdims=True)
+        p = np.exp(log_p)
+        nll = -np.mean(log_p[rows, true_idx])
+        # d/d beta_m of -log p_true = -(L_m[true] - sum_a p_a L_m[a])
+        grad = -np.mean(L[:, rows, true_idx] - np.einsum('nk,mnk->mn', p, L), axis=1)
+        return nll, grad
+
+    # Start from equal weights at T = 1/len(views), i.e. no prior preference among views
+    beta0 = np.full(len(VIEW_NAMES), 1.0 / (len(VIEW_NAMES) * 10.0))
+    res = minimize(nll_and_grad, beta0, jac=True, method='L-BFGS-B',
+                   bounds=[(0.0, None)] * len(VIEW_NAMES))
+    if not res.success:
+        print(f"  WARNING: pooling fit did not report convergence: {res.message}")
+    beta = res.x
+    if beta.sum() <= 0:
+        raise SystemExit("ERROR: all pooling coefficients are zero; no view is informative.")
+
+    weights = {v: float(b / beta.sum()) for v, b in zip(VIEW_NAMES, beta)}
+    T_opt = float(1.0 / beta.sum())
+
+    # Diagnostic: each view calibrated on its own (how overconfident is it?)
+    per_view_T = {}
+    for m, v in enumerate(VIEW_NAMES):
+        _, _, per_view_T[v] = optimize_and_apply_temperature(L[m], true_indices=true_idx)
+    diag = {'beta': {v: float(b) for v, b in zip(VIEW_NAMES, beta)},
+            'per_view_temperature': {v: float(t) for v, t in per_view_T.items()},
+            'cal_nll': float(res.fun), 'n_chunks': n, 'fitted_on': split_name}
+
+    print(f"  {'view':10s}{'beta':>12s}{'weight':>10s}{'T alone':>10s}")
+    for v in VIEW_NAMES:
+        print(f"  {v:10s}{diag['beta'][v]:12.5f}{weights[v]:10.3f}{per_view_T[v]:10.1f}")
+    print(f"  Effective T = 1 / sum(beta) = {T_opt:.3f}; {split_name} NLL = {res.fun:.4f}")
+    return weights, T_opt, diag
 
 
 # ==============================================================================
@@ -566,25 +597,23 @@ def main():
     else:
         cal_vlp, cal_authors = test_vlp, test_authors
 
-    # View weights (all authors), shared by both candidate sets
-    weights = compute_entropy_based_weights(cal_vlp, calibration_split)
-    with open(PIPELINE_OUTPUT / "view_weights.json", 'w') as f:
-        json.dump(weights, f, indent=2)
-    print(f"\n✓ Saved view weights (fitted on {calibration_split})")
-
     madnun_matrices = load_sparse_matrices("Madnun")
     madnun_meta, _ = load_metadata("Madnun")
     madnun_vlp = score_views(madnun_matrices, profiles, alpha0_dict, authors_list)
 
-    # All authors
-    T_6 = fit_temperature(cal_vlp, cal_authors, authors_list, weights, calibration_split)
+    # All authors: pooling coefficients (view weights and T together) fitted on the calibration split
+    weights, T_6, pool_6 = fit_pooling_weights(cal_vlp, cal_authors, authors_list, calibration_split)
+    with open(PIPELINE_OUTPUT / "view_weights.json", 'w') as f:
+        json.dump(weights, f, indent=2)
+    print(f"\n✓ Saved view weights (fitted on {calibration_split})")
     test_metrics_6 = validate_on_test_set(test_vlp, test_meta, test_authors, authors_list, weights,
                                           T_6, calibration_split, output_suffix="_6author")
+    test_metrics_6['pooling'] = pool_6
     run_madnun_attribution(madnun_vlp, madnun_meta, authors_list, weights, T_6, output_suffix="")
 
     all_metrics = {'test6_6author': test_metrics_6}
 
-    # "Blurry collective" control: without Ikhwan al-Safa, separate T fitted on the same split
+    # "Blurry collective" control: without Ikhwan al-Safa, pooling refitted on the same split
     if len(authors_5) < len(authors_list):
         print("\n" + "=" * 70)
         print("BLURRY COLLECTIVE CONTROL: WITHOUT IKHWAN AL-SAFA")
@@ -592,11 +621,15 @@ def main():
         cal_vlp_5 = restrict_authors(cal_vlp, authors_list, authors_5)
         test_vlp_5 = restrict_authors(test_vlp, authors_list, authors_5)
         madnun_vlp_5 = restrict_authors(madnun_vlp, authors_list, authors_5)
-        T_5 = fit_temperature(cal_vlp_5, cal_authors, authors_5, weights, calibration_split)
+        weights_5, T_5, pool_5 = fit_pooling_weights(cal_vlp_5, cal_authors, authors_5,
+                                                     calibration_split)
+        with open(PIPELINE_OUTPUT / "view_weights_5author.json", 'w') as f:
+            json.dump(weights_5, f, indent=2)
         all_metrics['test6_5author'] = validate_on_test_set(
-            test_vlp_5, test_meta, test_authors, authors_5, weights, T_5, calibration_split,
+            test_vlp_5, test_meta, test_authors, authors_5, weights_5, T_5, calibration_split,
             output_suffix="_5author")
-        run_madnun_attribution(madnun_vlp_5, madnun_meta, authors_5, weights, T_5,
+        all_metrics['test6_5author']['pooling'] = pool_5
+        run_madnun_attribution(madnun_vlp_5, madnun_meta, authors_5, weights_5, T_5,
                                output_suffix="_5author")
     else:
         print("  WARNING: Ikhwan al-Safa not found in authors list. Skipping the control.")
@@ -618,7 +651,7 @@ def main():
     print("  - madnun_book_results_raw[_5author].csv    (raw book-level results)")
     print("  - test6_chunk_predictions_{6,5}author.csv  (Test predictions)")
     print("  - test6_metrics.json                       (raw and calibrated metrics, T)")
-    print("  - view_weights.json                        (entropy-based view weights)")
+    print("  - view_weights.json                        (fitted pooling weights, normalised; T = 1/sum(beta))")
     print("=" * 70)
 
 
