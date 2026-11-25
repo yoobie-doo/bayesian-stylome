@@ -35,7 +35,7 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=slurm/logs/%x_%A_%a.out
 #SBATCH --error=slurm/logs/%x_%A_%a.out
-#SBATCH --partition=short*
+#SBATCH --partition=short
 ##SBATCH --account=my_account       # EDIT: if your cluster requires an account
 
 set -euo pipefail
@@ -49,7 +49,7 @@ SPLIT="${SPLIT:-chunk}"                    # chunk = old 80/20 chunk shuffle (st
 DUPLICATES="${DUPLICATES:-drop}"           # book split only: drop | keep duplicate books in Train (ablation)
 RUN_NAME="${RUN_NAME:-chunksplit_prefix}"   # label for this run (step 2c: "chunk-level split, pre-fix")
 OVERWRITE="${OVERWRITE:-0}"                # 1 = allow writing into an existing non-empty run folder
-MODULES="${MODULES:-1 2 3 4}"              # which modules to run, e.g. "1 2 3", then later "4"
+MODULES="${MODULES:-1 2 3}"              # which modules to run, e.g. "1 2 3", then later "4"
 # -----------------------------------------------------------------------------
 
 CHUNK_SETS=(original ibnsina_fakhrdin)
