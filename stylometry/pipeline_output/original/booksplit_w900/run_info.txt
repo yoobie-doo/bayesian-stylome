@@ -1,0 +1,14 @@
+modules: 1 2 3
+chunk_set: original
+run_name: booksplit_w900
+settings: SPLIT=book DUPLICATES=drop CHUNK_WORDS=900
+split: book-level Train/Cal/Test 70/10/20 (splits/book_split_w900.csv, md5 b06ed296522f0b3da7c5770b664150fe); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: drop
+chunk_words: 900
+texts_fingerprint: edf5f1fa7984cb9287a055690a9492130034bd0e3ea672d4f816132d89f5a33a
+git_commit: 50279104eb2fe5d76b80bfd6418c7d3533458c65
+git_uncommitted_changes: yes
+slurm_job: 12144955_0
+host: d0113
+started: 2026-11-25T18:36:28-05:00
+versions: numpy 2.5.5, scipy 1.18.1, sklearn 1.9.1, umap 0.6.0, pyarrow 26.0.1
+finished: 2026-11-25T18:42:37-05:00

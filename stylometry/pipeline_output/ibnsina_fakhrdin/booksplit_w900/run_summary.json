@@ -1,0 +1,55 @@
+{
+  "run_folder": "stylometry/pipeline_output/ibnsina_fakhrdin/booksplit_w900",
+  "checked_at": "2026-11-25T18:42:52",
+  "chunk_set": "ibnsina_fakhrdin",
+  "run_name": "booksplit_w900",
+  "split": "book",
+  "duplicates": "drop",
+  "chunk_words": 900,
+  "chunks_per_split": {
+    "Train_6": 10879,
+    "Test_6": 3002,
+    "Cal_6": 1493,
+    "Train_5": 10400,
+    "Ikhwan_All": 632,
+    "Madnun": 148
+  },
+  "temperature": {
+    "with_ikhwan": 7.0735680513883015,
+    "without_ikhwan": 7.084416671092394,
+    "bounds": [
+      0.01,
+      10000.0
+    ],
+    "at_bound": {
+      "with_ikhwan": false,
+      "without_ikhwan": false
+    },
+    "fitted_on": {
+      "test6_6author": "Cal_6",
+      "test6_5author": "Cal_6"
+    }
+  },
+  "alpha0": {
+    "n": 77,
+    "min": 73.78759515883972,
+    "median": 2479.16998251015,
+    "max": 5392.748458266135,
+    "bounds": [
+      10.0,
+      10000.0
+    ],
+    "n_at_bound": 0,
+    "n_fallback": 0,
+    "per_author_view": "alpha0_summary.csv"
+  },
+  "compared_with": null,
+  "checks_passed": true,
+  "failures": [],
+  "warnings": [
+    "pooling fit gave zero weight to ['V3_pos'] (with_ikhwan)",
+    "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)",
+    "1 Test book(s) pass the rule with the WRONG author (with_ikhwan, raw): report it with the rule's precision",
+    "1 Test book(s) pass the rule with the WRONG author (without_ikhwan, raw): report it with the rule's precision"
+  ]
+}

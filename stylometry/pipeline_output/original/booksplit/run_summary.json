@@ -1,6 +1,6 @@
 {
   "run_folder": "stylometry/pipeline_output/original/booksplit",
-  "checked_at": "2026-11-25T17:50:36",
+  "checked_at": "2026-11-25T17:52:12",
   "chunk_set": "original",
   "run_name": "booksplit",
   "split": "book",
@@ -42,7 +42,7 @@
     "n_fallback": 0,
     "per_author_view": "alpha0_summary.csv"
   },
-  "compared_with": null,
+  "compared_with": "ibnsina_fakhrdin/booksplit",
   "checks_passed": true,
   "failures": [],
   "warnings": [
