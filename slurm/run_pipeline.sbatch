@@ -159,7 +159,12 @@ echo "=============================================================="
 # Module 1 reads data/chunks.parquet (data/chunks_w<N>.parquet for CHUNK_WORDS != 300): build it
 # from data/texts/ if missing or out of date (~10 s). Both array tasks may do this at the same time;
 # make_chunks.py writes atomically, so that is safe.
-BOOK_SPLIT_FILE="${PROJECT_ROOT}/stylometry/splits/book_split$([[ "${CHUNK_WORDS}" != "300" ]] && echo "_w${CHUNK_WORDS}").csv"
+# (if/else, not "$([[ ... ]] && echo ...)": under set -e a false test there would end the job silently)
+if [[ "${CHUNK_WORDS}" == "300" ]]; then
+    BOOK_SPLIT_FILE="${PROJECT_ROOT}/stylometry/splits/book_split.csv"
+else
+    BOOK_SPLIT_FILE="${PROJECT_ROOT}/stylometry/splits/book_split_w${CHUNK_WORDS}.csv"
+fi
 if [[ "${RUNS_MODULE_1}" == "1" ]]; then
     python make_chunks.py --if-needed
     if [[ "${SPLIT}" == "book" && ! -f "${BOOK_SPLIT_FILE}" ]]; then
