@@ -5,10 +5,10 @@ settings: SPLIT=book DUPLICATES=drop CHUNK_WORDS=900
 split: book-level Train/Cal/Test 70/10/20 (splits/book_split_w900.csv, md5 b06ed296522f0b3da7c5770b664150fe); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: drop
 chunk_words: 900
 texts_fingerprint: edf5f1fa7984cb9287a055690a9492130034bd0e3ea672d4f816132d89f5a33a
-git_commit: 50279104eb2fe5d76b80bfd6418c7d3533458c65
+git_commit: a6d8b5a3085ad4eecc9f7ee68a27ed4803e475a1
 git_uncommitted_changes: yes
-slurm_job: 12144955_1
-host: c0239
-started: 2026-11-25T18:37:02-05:00
+slurm_job: 12240751_1
+host: c0658
+started: 2026-11-29T19:04:20-05:00
 versions: numpy 2.5.5, scipy 1.18.1, sklearn 1.9.1, umap 0.6.0, pyarrow 26.0.1
-finished: 2026-11-25T18:42:52-05:00
+finished: 2026-11-29T19:09:40-05:00

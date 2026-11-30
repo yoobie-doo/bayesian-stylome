@@ -1,6 +1,6 @@
 {
   "run_folder": "stylometry/pipeline_output/original/booksplit_w600",
-  "checked_at": "2026-11-25T18:37:34",
+  "checked_at": "2026-11-29T19:12:03",
   "chunk_set": "original",
   "run_name": "booksplit_w600",
   "split": "book",
@@ -15,8 +15,8 @@
     "Madnun": 221
   },
   "temperature": {
-    "with_ikhwan": 6.573604697487188,
-    "without_ikhwan": 6.619121503687807,
+    "with_ikhwan": 6.573961003150477,
+    "without_ikhwan": 6.619421538672895,
     "bounds": [
       0.01,
       10000.0
@@ -34,7 +34,7 @@
     "n": 77,
     "min": 53.94169662793104,
     "median": 1920.8209072120264,
-    "max": 4147.648598361776,
+    "max": 4147.665496101507,
     "bounds": [
       10.0,
       10000.0
@@ -44,11 +44,8 @@
     "per_author_view": "alpha0_summary.csv"
   },
   "compared_with": "ibnsina_fakhrdin/booksplit_w600",
-  "checks_passed": false,
-  "failures": [
-    "non-Madnun matrices identical; differ: ['Train_6_V1_char', 'Train_6_V5_stop_char', 'Train_6_V6_pos_char', 'Train_6_V7_all', 'Test_6_V1_char', 'Test_6_V5_stop_char', 'Test_6_V6_pos_char', 'Test_6_V7_all', 'Cal_6_V1_char', 'Cal_6_V5_stop_char', 'Cal_6_V6_pos_char', 'Cal_6_V7_all', 'Train_5_V1_char', 'Train_5_V5_stop_char', 'Train_5_V6_pos_char', 'Train_5_V7_all', 'Ikhwan_All_V1_char', 'Ikhwan_All_V5_stop_char', 'Ikhwan_All_V6_pos_char', 'Ikhwan_All_V7_all']",
-    "alpha0 identical; differs: [('AbuNasrFarabi', 'V1_char'), ('AbuNasrFarabi', 'V5_stop_char'), ('AbuNasrFarabi', 'V6_pos_char'), ('AbuNasrFarabi', 'V7_all'), ('AbuTalibMakki', 'V1_char'), ('AbuTalibMakki', 'V5_stop_char'), ('AbuTalibMakki', 'V6_pos_char'), ('AbuTalibMakki', 'V7_all'), ('FakhrDinRazi', 'V1_char'), ('FakhrDinRazi', 'V5_stop_char'), ('FakhrDinRazi', 'V6_pos_char'), ('FakhrDinRazi', 'V7_all'), ('Ghazali', 'V1_char'), ('Ghazali', 'V5_stop_char'), ('Ghazali', 'V6_pos_char'), ('Ghazali', 'V7_all'), ('IbnCarabi', 'V1_char'), ('IbnCarabi', 'V5_stop_char'), ('IbnCarabi', 'V6_pos_char'), ('IbnCarabi', 'V7_all'), ('IbnCarabiIshbili', 'V1_char'), ('IbnCarabiIshbili', 'V5_stop_char'), ('IbnCarabiIshbili', 'V6_pos_char'), ('IbnCarabiIshbili', 'V7_all'), ('IbnHawazinQushayri', 'V1_char'), ('IbnHawazinQushayri', 'V5_stop_char'), ('IbnHawazinQushayri', 'V6_pos_char'), ('IbnHawazinQushayri', 'V7_all'), ('IbnSina', 'V1_char'), ('IbnSina', 'V5_stop_char'), ('IbnSina', 'V6_pos_char'), ('IbnSina', 'V7_all'), ('IbnYusufJuwayni', 'V1_char'), ('IbnYusufJuwayni', 'V5_stop_char'), ('IbnYusufJuwayni', 'V6_pos_char'), ('IbnYusufJuwayni', 'V7_all'), ('IkhwanSafa', 'V1_char'), ('IkhwanSafa', 'V5_stop_char'), ('IkhwanSafa', 'V6_pos_char'), ('IkhwanSafa', 'V7_all')]"
-  ],
+  "checks_passed": true,
+  "failures": [],
   "warnings": [
     "pooling fit gave zero weight to ['V3_pos'] (with_ikhwan)",
     "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)",

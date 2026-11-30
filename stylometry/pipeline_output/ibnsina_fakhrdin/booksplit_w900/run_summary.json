@@ -1,6 +1,6 @@
 {
   "run_folder": "stylometry/pipeline_output/ibnsina_fakhrdin/booksplit_w900",
-  "checked_at": "2026-11-25T18:42:52",
+  "checked_at": "2026-11-29T19:09:40",
   "chunk_set": "ibnsina_fakhrdin",
   "run_name": "booksplit_w900",
   "split": "book",

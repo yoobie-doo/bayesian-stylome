@@ -3,26 +3,10 @@ chunk_set: original
 run_name: booksplit
 settings: SPLIT=book DUPLICATES=drop
 split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 66d27a7c9243eb65107f80f1e840457e); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: drop
+chunk_words: 300
 texts_fingerprint: edf5f1fa7984cb9287a055690a9492130034bd0e3ea672d4f816132d89f5a33a
-git_commit: d4f2819d2204794cfe4040f14d8402b9005e7990
-git_uncommitted_changes: no
-slurm_job: 12142646_0
-host: c3017
-started: 2026-11-25T16:25:50-05:00
-versions: numpy 2.5.5, scipy 1.18.1, sklearn 1.9.1, umap 0.6.0, pyarrow 26.0.1
-finished: 2026-11-25T16:34:54-05:00
-
---- continuation ---
-modules: 3
-chunk_set: original
-run_name: booksplit
-settings: SPLIT=book DUPLICATES=drop
-split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 66d27a7c9243eb65107f80f1e840457e); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: drop
-texts_fingerprint: edf5f1fa7984cb9287a055690a9492130034bd0e3ea672d4f816132d89f5a33a
-git_commit: e246904b36ad3a28b7ac7e7c59ef31138b9078ae
+git_commit: f909249beb390198647cfd2a5d825de3b049c8bf
 git_uncommitted_changes: yes
-slurm_job: 12144091_0
-host: c0603
-started: 2026-11-25T17:48:19-05:00
-versions: numpy 2.5.5, scipy 1.18.1, sklearn 1.9.1, umap 0.6.0, pyarrow 26.0.1
-finished: 2026-11-25T17:50:36-05:00
+slurm_job: 12242101_0
+host: c3004
+started: 2026-11-29T20:57:31-05:00

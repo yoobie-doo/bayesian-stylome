@@ -3,11 +3,10 @@ chunk_set: original
 run_name: booksplit_dupkept
 settings: SPLIT=book DUPLICATES=keep
 split: book-level Train/Cal/Test 70/10/20 (splits/book_split.csv, md5 66d27a7c9243eb65107f80f1e840457e); pooling coefficients (view weights and T) fitted on Cal, metrics on Test; duplicate books in Train: keep
+chunk_words: 300
 texts_fingerprint: edf5f1fa7984cb9287a055690a9492130034bd0e3ea672d4f816132d89f5a33a
-git_commit: d4f2819d2204794cfe4040f14d8402b9005e7990
-git_uncommitted_changes: no
-slurm_job: 12142669_0
-host: d0005
-started: 2026-11-25T16:40:11-05:00
-versions: numpy 2.5.5, scipy 1.18.1, sklearn 1.9.1, umap 0.6.0, pyarrow 26.0.1
-finished: 2026-11-25T16:46:56-05:00
+git_commit: f909249beb390198647cfd2a5d825de3b049c8bf
+git_uncommitted_changes: yes
+slurm_job: 12242102_0
+host: d0003
+started: 2026-11-29T20:57:31-05:00

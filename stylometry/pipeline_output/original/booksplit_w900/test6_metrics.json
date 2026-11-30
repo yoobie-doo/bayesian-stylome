@@ -1,21 +1,21 @@
 {
   "test6_6author": {
-    "map_accuracy": 0.6868754163890739,
-    "avg_log_loss": 1.10187603187049,
-    "avg_brier_score": 0.47079447164548677,
+    "map_accuracy": 0.6878747501665556,
+    "avg_log_loss": 1.100094923652469,
+    "avg_brier_score": 0.4699008083909404,
     "raw": {
-      "map_accuracy": 0.6868754163890739,
-      "avg_log_loss": 2.8975868327080825,
-      "avg_brier_score": 0.5221670374012316
+      "map_accuracy": 0.6878747501665556,
+      "avg_log_loss": 2.8893612350807145,
+      "avg_brier_score": 0.5210746603253467
     },
     "calibrated": {
-      "map_accuracy": 0.6868754163890739,
-      "avg_log_loss": 1.10187603187049,
-      "avg_brier_score": 0.47079447164548677
+      "map_accuracy": 0.6878747501665556,
+      "avg_log_loss": 1.100094923652469,
+      "avg_brier_score": 0.4699008083909404
     },
     "n_test_chunks": 3002,
     "n_authors": 11,
-    "optimal_temperature": 7.077987137995077,
+    "optimal_temperature": 7.0735680513883015,
     "calibration_split": "Cal_6",
     "book_level": {
       "p_threshold": 0.85,
@@ -42,37 +42,37 @@
     },
     "pooling": {
       "beta": {
-        "V1_char": 0.00804677614820482,
-        "V2_stop": 0.13323632885094636,
+        "V1_char": 0.008042138995537433,
+        "V2_stop": 0.13332923012612302,
         "V3_pos": 0.0
       },
       "per_view_temperature": {
         "V1_char": 92.95968617145398,
-        "V2_stop": 4.930028667172402,
+        "V2_stop": 4.930771777760527,
         "V3_pos": 31.35705850025536
       },
-      "cal_nll": 1.3463857737845977,
+      "cal_nll": 1.3454925690927984,
       "n_chunks": 1493,
       "fitted_on": "Cal_6"
     }
   },
   "test6_5author": {
-    "map_accuracy": 0.6917500862961684,
-    "avg_log_loss": 1.0744522154254523,
-    "avg_brier_score": 0.4668597173914862,
+    "map_accuracy": 0.6931308249913704,
+    "avg_log_loss": 1.0725823887876975,
+    "avg_brier_score": 0.46592588246522154,
     "raw": {
-      "map_accuracy": 0.6917500862961684,
-      "avg_log_loss": 2.7810128950714117,
-      "avg_brier_score": 0.5084229644764845
+      "map_accuracy": 0.6931308249913704,
+      "avg_log_loss": 2.7727491768555157,
+      "avg_brier_score": 0.5073101652420628
     },
     "calibrated": {
-      "map_accuracy": 0.6917500862961684,
-      "avg_log_loss": 1.0744522154254523,
-      "avg_brier_score": 0.4668597173914862
+      "map_accuracy": 0.6931308249913704,
+      "avg_log_loss": 1.0725823887876975,
+      "avg_brier_score": 0.46592588246522154
     },
     "n_test_chunks": 2897,
     "n_authors": 10,
-    "optimal_temperature": 7.088829484158999,
+    "optimal_temperature": 7.084416671092394,
     "calibration_split": "Cal_6",
     "book_level": {
       "p_threshold": 0.85,
@@ -99,16 +99,16 @@
     },
     "pooling": {
       "beta": {
-        "V1_char": 0.00748495647615402,
-        "V2_stop": 0.13358205638325285,
+        "V1_char": 0.007480390482572746,
+        "V2_stop": 0.13367449162373388,
         "V3_pos": 0.0
       },
       "per_view_temperature": {
-        "V1_char": 99.73528021579683,
-        "V2_stop": 5.02436746694959,
-        "V3_pos": 30.788703162939306
+        "V1_char": 99.73528021524459,
+        "V2_stop": 5.025733853249118,
+        "V3_pos": 30.788703162921284
       },
-      "cal_nll": 1.2960719709882944,
+      "cal_nll": 1.2951482951595752,
       "n_chunks": 1448,
       "fitted_on": "Cal_6"
     }

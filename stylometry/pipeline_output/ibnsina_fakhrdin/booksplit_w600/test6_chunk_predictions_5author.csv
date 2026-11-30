@@ -455,7 +455,7 @@ chunk_2808,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCar
 chunk_2809,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCarabi/IbnCarabi.FutuhatMakkiyya/chunk_2809,IbnCarabi,IbnCarabi,0.5695093926511154,0.9999729980244775
 chunk_2810,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCarabi/IbnCarabi.FutuhatMakkiyya/chunk_2810,IbnCarabi,IbnCarabi,0.4985068267703545,0.999797580922432
 chunk_2811,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCarabi/IbnCarabi.FutuhatMakkiyya/chunk_2811,IbnCarabi,IbnCarabi,0.7335364758644284,0.9999993453111651
-chunk_2812,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCarabi/IbnCarabi.FutuhatMakkiyya/chunk_2812,IbnCarabi,IbnCarabi,0.43249409041585535,0.9877483932449298
+chunk_2812,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCarabi/IbnCarabi.FutuhatMakkiyya/chunk_2812,IbnCarabi,IbnCarabi,0.4324940904158535,0.987748393244928
 chunk_2813,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCarabi/IbnCarabi.FutuhatMakkiyya/chunk_2813,IbnCarabi,IbnCarabi,0.6170578333112181,0.9999755641537478
 chunk_2814,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCarabi/IbnCarabi.FutuhatMakkiyya/chunk_2814,IbnCarabi,IbnCarabi,0.5115534788873476,0.999686654326166
 chunk_2815,IbnCarabi,IbnCarabi.FutuhatMakkiyya,chunks_w600.parquet:common/IbnCarabi/IbnCarabi.FutuhatMakkiyya/chunk_2815,IbnCarabi,IbnCarabi,0.5752437989085964,0.9999899325473652
@@ -894,7 +894,7 @@ chunk_0633,AbuTalibMakki,AbuTalibMakki.QutQulub,chunks_w600.parquet:common/AbuTa
 chunk_0634,AbuTalibMakki,AbuTalibMakki.QutQulub,chunks_w600.parquet:common/AbuTalibMakki/AbuTalibMakki.QutQulub/chunk_0634,AbuTalibMakki,IbnWalidTurtushi,0.30325413283527125,0.1517061099914977
 chunk_0635,AbuTalibMakki,AbuTalibMakki.QutQulub,chunks_w600.parquet:common/AbuTalibMakki/AbuTalibMakki.QutQulub/chunk_0635,AbuTalibMakki,AbuTalibMakki,0.5237020873016441,0.9999323216472598
 chunk_0636,AbuTalibMakki,AbuTalibMakki.QutQulub,chunks_w600.parquet:common/AbuTalibMakki/AbuTalibMakki.QutQulub/chunk_0636,AbuTalibMakki,AbuTalibMakki,0.4630782558566876,0.995369846080677
-chunk_0637,AbuTalibMakki,AbuTalibMakki.QutQulub,chunks_w600.parquet:common/AbuTalibMakki/AbuTalibMakki.QutQulub/chunk_0637,AbuTalibMakki,AbuTalibMakki,0.50336869984551,0.9917861225391539
+chunk_0637,AbuTalibMakki,AbuTalibMakki.QutQulub,chunks_w600.parquet:common/AbuTalibMakki/AbuTalibMakki.QutQulub/chunk_0637,AbuTalibMakki,AbuTalibMakki,0.5033686998455101,0.9917861225391539
 chunk_0638,AbuTalibMakki,AbuTalibMakki.QutQulub,chunks_w600.parquet:common/AbuTalibMakki/AbuTalibMakki.QutQulub/chunk_0638,AbuTalibMakki,AbuTalibMakki,0.11408091576576761,0.19829072227371783
 chunk_0486,IbnCarabiIshbili,IbnCarabiIshbili.AhkamQuran,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.AhkamQuran/chunk_0486,IbnCarabiIshbili,IbnCarabi,0.1401369670652569,0.02629828464104819
 chunk_0487,IbnCarabiIshbili,IbnCarabiIshbili.AhkamQuran,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.AhkamQuran/chunk_0487,IbnCarabiIshbili,IbnCarabiIshbili,0.595233405178357,0.9992994593251912
@@ -1273,7 +1273,7 @@ chunk_0001,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parqu
 chunk_0002,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.CawasimMinQawasim/chunk_0002,IbnCarabiIshbili,Ghazali,0.10367083886076058,0.0008636855902240711
 chunk_0003,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.CawasimMinQawasim/chunk_0003,IbnCarabiIshbili,Ghazali,0.07647277248897247,0.00010336819106645132
 chunk_0004,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.CawasimMinQawasim/chunk_0004,IbnCarabiIshbili,Ghazali,0.24969954207123488,0.07117262648632502
-chunk_0005,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.CawasimMinQawasim/chunk_0005,IbnCarabiIshbili,IbnCarabi,0.08432243636518552,0.0002705276966298222
+chunk_0005,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.CawasimMinQawasim/chunk_0005,IbnCarabiIshbili,IbnCarabi,0.08432243636518551,0.0002705276966298222
 chunk_0006,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.CawasimMinQawasim/chunk_0006,IbnCarabiIshbili,Ghazali,0.10253205208158693,0.00014513070705186518
 chunk_0007,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.CawasimMinQawasim/chunk_0007,IbnCarabiIshbili,Ghazali,0.18189316038429412,0.008011719471744191
 chunk_0008,IbnCarabiIshbili,IbnCarabiIshbili.CawasimMinQawasim,chunks_w600.parquet:common/IbnCarabiIshbili/IbnCarabiIshbili.CawasimMinQawasim/chunk_0008,IbnCarabiIshbili,IbnCarabiIshbili,0.29053352595753446,0.7998691564089335
@@ -1903,7 +1903,7 @@ chunk_0321,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinR
 chunk_0322,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.Mahsul/chunk_0322,FakhrDinRazi,FakhrDinRazi,0.3584459347050264,0.9389382081279182
 chunk_0323,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.Mahsul/chunk_0323,FakhrDinRazi,FakhrDinRazi,0.6388152385465647,0.9834599317061167
 chunk_0324,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.Mahsul/chunk_0324,FakhrDinRazi,FakhrDinRazi,0.7908441539184735,0.9999925666031496
-chunk_0325,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.Mahsul/chunk_0325,FakhrDinRazi,FakhrDinRazi,0.4036259767836926,0.9970299313652711
+chunk_0325,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.Mahsul/chunk_0325,FakhrDinRazi,FakhrDinRazi,0.4036259767836926,0.997029931365271
 chunk_0326,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.Mahsul/chunk_0326,FakhrDinRazi,Ghazali,0.20152071296353122,0.0027488311206258697
 chunk_0327,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.Mahsul/chunk_0327,FakhrDinRazi,IbnSina,0.20069263429170586,0.0006227197238340663
 chunk_0328,FakhrDinRazi,FakhrDinRazi.Mahsul,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.Mahsul/chunk_0328,FakhrDinRazi,AbuNasrFarabi,0.0704202243971684,1.3868263242506104e-06
@@ -2129,7 +2129,7 @@ chunk_0132,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/Fa
 chunk_0133,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0133,FakhrDinRazi,FakhrDinRazi,0.3994775704170477,0.9148646422649007
 chunk_0134,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0134,FakhrDinRazi,AbuNasrFarabi,0.2436847394405088,0.09326010520653417
 chunk_0135,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0135,FakhrDinRazi,AbuNasrFarabi,0.12934343387386904,0.00013351156021125431
-chunk_0136,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0136,FakhrDinRazi,FakhrDinRazi,0.39077404134372257,0.8639448106546531
+chunk_0136,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0136,FakhrDinRazi,FakhrDinRazi,0.39077404134372257,0.863944810654653
 chunk_0137,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0137,FakhrDinRazi,FakhrDinRazi,0.33725352935257336,0.7766114388690352
 chunk_0138,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0138,FakhrDinRazi,FakhrDinRazi,0.4181308191087909,0.9758308954948605
 chunk_0139,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0139,FakhrDinRazi,AbuNasrFarabi,0.09686136906975584,2.3910957010472574e-05
@@ -2571,7 +2571,7 @@ chunk_0575,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/Fa
 chunk_0576,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0576,FakhrDinRazi,FakhrDinRazi,0.5523580330771698,0.9832660910410058
 chunk_0577,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0577,FakhrDinRazi,IbnSina,0.06685390903726154,1.1189849235213024e-07
 chunk_0578,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0578,FakhrDinRazi,IbnSina,0.19885910443370652,0.0009340449610106349
-chunk_0579,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0579,FakhrDinRazi,IbnSina,0.2779619326127879,0.005811914972032641
+chunk_0579,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0579,FakhrDinRazi,IbnSina,0.27796193261278795,0.005811914972032641
 chunk_0580,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0580,FakhrDinRazi,IbnSina,0.16500159534070394,0.00039109490326583965
 chunk_0581,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0581,FakhrDinRazi,FakhrDinRazi,0.8753927832823728,0.9999999416037288
 chunk_0582,FakhrDinRazi,FakhrDinRazi.MatalibCaliya,chunks_w600.parquet:common/FakhrDinRazi/FakhrDinRazi.MatalibCaliya/chunk_0582,FakhrDinRazi,FakhrDinRazi,0.8082568215893327,0.9999998952435462
@@ -3174,7 +3174,7 @@ chunk_0014,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iq
 chunk_0015,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0015,Ghazali,Ghazali,0.45251030022223226,0.992835116373174
 chunk_0016,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0016,Ghazali,Ghazali,0.36757303498518307,0.7244931053323805
 chunk_0017,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0017,Ghazali,Ghazali,0.28432651613826554,0.9204444812006981
-chunk_0018,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0018,Ghazali,Ghazali,0.36124348744703877,0.9763244635690442
+chunk_0018,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0018,Ghazali,Ghazali,0.36124348744703877,0.9763244635690441
 chunk_0019,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0019,Ghazali,Ghazali,0.26244530725986764,0.5875485542331725
 chunk_0020,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0020,Ghazali,Ghazali,0.34111075441500904,0.7793713094681232
 chunk_0021,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0021,Ghazali,IbnCarabi,0.3428695074579943,0.28008887826297457
@@ -3192,7 +3192,7 @@ chunk_0032,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iq
 chunk_0033,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0033,Ghazali,Ghazali,0.2565141059841446,0.5898027224611
 chunk_0034,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0034,Ghazali,Ghazali,0.28082765032432766,0.891456369233644
 chunk_0035,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0035,Ghazali,Ghazali,0.4063309806292545,0.9957718603514191
-chunk_0036,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0036,Ghazali,Ghazali,0.34809899743653205,0.841532227032727
+chunk_0036,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0036,Ghazali,Ghazali,0.34809899743653216,0.841532227032727
 chunk_0037,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0037,Ghazali,Ghazali,0.3142083113821078,0.9409311243242204
 chunk_0038,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0038,Ghazali,Ghazali,0.35282641796606434,0.7887391333479523
 chunk_0039,Ghazali,Ghazali.Iqtisad,chunks_w600.parquet:common/Ghazali/Ghazali.Iqtisad/chunk_0039,Ghazali,FakhrDinRazi,0.24931155766726287,0.058010946153609674
@@ -3291,7 +3291,7 @@ chunk_0058,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Gha
 chunk_0059,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0059,Ghazali,Ghazali,0.3152115227755118,0.7079158380856947
 chunk_0060,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0060,Ghazali,IbnCarabi,0.2913220870188832,0.05956910195517194
 chunk_0061,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0061,Ghazali,Ghazali,0.4135868030174555,0.9816371265650804
-chunk_0062,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0062,Ghazali,AbuTalibMakki,0.18398333356650487,0.02250959954626574
+chunk_0062,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0062,Ghazali,AbuTalibMakki,0.18398333356650487,0.022509599546265743
 chunk_0063,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0063,Ghazali,AbuTalibMakki,0.30263146345857816,0.3883104575400542
 chunk_0064,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0064,Ghazali,AbuTalibMakki,0.23708159086523872,0.3003669080845716
 chunk_0065,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0065,Ghazali,Ghazali,0.3333590444872899,0.5453018517341202
@@ -3498,7 +3498,7 @@ chunk_0273,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Gha
 chunk_0274,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0274,Ghazali,IbnCarabi,0.1568917474377182,0.002503863180437108
 chunk_0275,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0275,Ghazali,Ghazali,0.33833362983971665,0.6317454688130795
 chunk_0276,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0276,Ghazali,IbnCarabi,0.25366772752154776,0.06912231741379261
-chunk_0277,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0277,Ghazali,Ghazali,0.25420101457173655,0.41215367966660077
+chunk_0277,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0277,Ghazali,Ghazali,0.25420101457173655,0.4121536796666007
 chunk_0278,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0278,Ghazali,IbnCarabi,0.269976459351905,0.03516740303363469
 chunk_0279,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0279,Ghazali,Ghazali,0.235907640909653,0.7206678415643252
 chunk_0280,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0280,Ghazali,Ghazali,0.32221696551228707,0.9703063662230419
@@ -3575,7 +3575,7 @@ chunk_0350,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Gha
 chunk_0351,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0351,Ghazali,AbuTalibMakki,0.23741078120702885,0.32450755998894504
 chunk_0352,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0352,Ghazali,Ghazali,0.3729469730677664,0.7724097841732618
 chunk_0353,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0353,Ghazali,IbnCarabi,0.23921985864089557,0.1629354360349416
-chunk_0354,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0354,Ghazali,IbnCarabi,0.21222733306957736,0.0017230228731863796
+chunk_0354,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0354,Ghazali,IbnCarabi,0.2122273330695774,0.0017230228731863796
 chunk_0355,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0355,Ghazali,Ghazali,0.32092585486793745,0.7356423063443175
 chunk_0356,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0356,Ghazali,IbnCarabi,0.22561226844691912,0.046957303109828666
 chunk_0357,Ghazali,Ghazali.MajmucatRasail,chunks_w600.parquet:common/Ghazali/Ghazali.MajmucatRasail/chunk_0357,Ghazali,Ghazali,0.24464874907667997,0.7120689189697404
@@ -3694,7 +3694,7 @@ chunk_0028,Ghazali,Ghazali.MishkatAnwar,chunks_w600.parquet:common/Ghazali/Ghaza
 chunk_0029,Ghazali,Ghazali.MishkatAnwar,chunks_w600.parquet:common/Ghazali/Ghazali.MishkatAnwar/chunk_0029,Ghazali,Ghazali,0.30040082544379654,0.8759266815401672
 chunk_0030,Ghazali,Ghazali.MishkatAnwar,chunks_w600.parquet:common/Ghazali/Ghazali.MishkatAnwar/chunk_0030,Ghazali,Ghazali,0.25759049245128063,0.46808278656220886
 chunk_0001,Ghazali,Ghazali.MizanCamal,chunks_w600.parquet:common/Ghazali/Ghazali.MizanCamal/chunk_0001,Ghazali,Ghazali,0.334846964642587,0.5793585284756331
-chunk_0002,Ghazali,Ghazali.MizanCamal,chunks_w600.parquet:common/Ghazali/Ghazali.MizanCamal/chunk_0002,Ghazali,Ghazali,0.3045827696874679,0.8000883961879466
+chunk_0002,Ghazali,Ghazali.MizanCamal,chunks_w600.parquet:common/Ghazali/Ghazali.MizanCamal/chunk_0002,Ghazali,Ghazali,0.30458276968746795,0.8000883961879466
 chunk_0003,Ghazali,Ghazali.MizanCamal,chunks_w600.parquet:common/Ghazali/Ghazali.MizanCamal/chunk_0003,Ghazali,Ghazali,0.47312359842733975,0.9990276846081612
 chunk_0004,Ghazali,Ghazali.MizanCamal,chunks_w600.parquet:common/Ghazali/Ghazali.MizanCamal/chunk_0004,Ghazali,Ghazali,0.34082749997855166,0.6535954568974396
 chunk_0005,Ghazali,Ghazali.MizanCamal,chunks_w600.parquet:common/Ghazali/Ghazali.MizanCamal/chunk_0005,Ghazali,Ghazali,0.4299919559851224,0.9920199855017255
@@ -3931,7 +3931,7 @@ chunk_0039,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/Ib
 chunk_0040,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/IbnSina.ShifaTabiciyyat/chunk_0040,IbnSina,IbnSina,0.8777729645349726,0.9999999974649845
 chunk_0041,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/IbnSina.ShifaTabiciyyat/chunk_0041,IbnSina,IbnSina,0.5735278877201478,0.9791413325484314
 chunk_0042,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/IbnSina.ShifaTabiciyyat/chunk_0042,IbnSina,IbnSina,0.5914376873987713,0.959526238010585
-chunk_0043,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/IbnSina.ShifaTabiciyyat/chunk_0043,IbnSina,IbnSina,0.751151731993951,0.9999790488490728
+chunk_0043,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/IbnSina.ShifaTabiciyyat/chunk_0043,IbnSina,IbnSina,0.7511517319939509,0.9999790488490728
 chunk_0044,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/IbnSina.ShifaTabiciyyat/chunk_0044,IbnSina,IbnSina,0.7890722677594884,0.999999526051308
 chunk_0045,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/IbnSina.ShifaTabiciyyat/chunk_0045,IbnSina,IbnSina,0.8071407922124297,0.9999998799246055
 chunk_0046,IbnSina,IbnSina.ShifaTabiciyyat,chunks_w600.parquet:common/IbnSina/IbnSina.ShifaTabiciyyat/chunk_0046,IbnSina,IbnSina,0.8010757338212218,0.9999989470539425
