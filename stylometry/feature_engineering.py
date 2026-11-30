@@ -158,30 +158,49 @@ for split_name, d in splits.items():
 print("\nFitting vectorizers EXCLUSIVELY on Train_6 to lock vocabulary...")
 stop_set = load_stopwords(STOPWORDS_PATH)
 
+def fit_top_k(name, k, docs, **params):
+    """
+    CountVectorizer locked to the k most frequent n-grams in docs (total count over Train_6), with
+    ties broken deterministically by the n-gram itself (2026-11-29).
+
+    CountVectorizer(max_features=k) selects with an unstable sort, so n-grams tied at the cut-off
+    could be chosen differently on different CPUs (seen at 600 and 900 words: the two array tasks,
+    on different nodes, kept different tied n-grams). Without a tie at the cut-off the selected set
+    is identical to max_features=k. Columns are in alphabetical order, as with max_features.
+    """
+    full = CountVectorizer(**params)
+    X = full.fit_transform(docs)
+    tf = np.asarray(X.sum(axis=0)).ravel()
+    terms = full.get_feature_names_out()
+    order = np.lexsort((terms, -tf))                 # count descending, then n-gram ascending
+    keep = order[:k]
+    if len(tf) > k:
+        cut = tf[order[k - 1]]
+        tied_in, tied_all = int((tf[keep] == cut).sum()), int((tf == cut).sum())
+        note = (f"tie at the cut-off: {tied_all} n-grams with count {cut}, {tied_in} kept "
+                f"(by n-gram order)" if tied_all > tied_in else "no tie at the cut-off")
+    else:
+        note = f"only {len(tf)} distinct n-grams (<= {k}), all kept"
+    print(f"  {name}: {len(terms)} distinct n-grams in Train_6, top {min(k, len(tf))} kept; {note}")
+    vocab = sorted(terms[keep])
+    vec = CountVectorizer(**params, vocabulary=vocab)
+    vec.fit(docs[:1])                                # sets vocabulary_ from the fixed list
+    return vec
+
+
+# FIT ONLY ON TRAIN_6
 # View A: Character 4-grams (analyzer='char' captures spaces/sub-word habits)
-vec_char = CountVectorizer(analyzer='char', ngram_range=(4, 4), max_features=MAX_CHAR)
+vec_char = fit_top_k("char 4-grams", MAX_CHAR, splits["Train_6"]["texts"],
+                     analyzer='char', ngram_range=(4, 4))
 
 # View B: Stop-word trigrams (filters to stopwords, then extracts trigrams). Trigrams only
 # (2026-11-25): with ngram_range (2, 3) every trigram's two bigrams were counted as extra evidence.
-vec_stop = CountVectorizer(
-    tokenizer=make_stopword_tokenizer(stop_set), 
-    token_pattern=None, 
-    ngram_range=(3, 3), 
-    max_features=MAX_STOP
-)
+vec_stop = fit_top_k("stop-word trigrams", MAX_STOP, splits["Train_6"]["texts"],
+                     tokenizer=make_stopword_tokenizer(stop_set), token_pattern=None, ngram_range=(3, 3))
 
 # View C: POS tag trigrams (trigrams only, as for View B)
-vec_pos = CountVectorizer(
-    tokenizer=whitespace_tokenizer, 
-    token_pattern=None, 
-    ngram_range=(3, 3), 
-    max_features=MAX_POS
-)
-
-# FIT ONLY ON TRAIN_6
-vec_char.fit(splits["Train_6"]["texts"])
-vec_stop.fit(splits["Train_6"]["texts"])
-vec_pos.fit(splits["Train_6"]["pos_texts"])
+vec_pos = fit_top_k("POS trigrams", MAX_POS, splits["Train_6"]["pos_texts"],
+                    tokenizer=whitespace_tokenizer, token_pattern=None, ngram_range=(3, 3))
 
 # Save locked vocabularies for reproducibility
 joblib.dump(vec_char.vocabulary_, OUTPUT_DIR / "vocab_char.pkl")
