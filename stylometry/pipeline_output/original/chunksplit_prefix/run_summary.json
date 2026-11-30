@@ -1,10 +1,11 @@
 {
   "run_folder": "stylometry/pipeline_output/original/chunksplit_prefix",
-  "checked_at": "2026-11-25T16:26:26",
+  "checked_at": "2026-11-29T21:07:21",
   "chunk_set": "original",
   "run_name": "chunksplit_prefix",
   "split": "chunk",
   "duplicates": null,
+  "chunk_words": 300,
   "chunks_per_split": {
     "Train_6": 37911,
     "Test_6": 9482,
@@ -13,8 +14,8 @@
     "Madnun": 438
   },
   "temperature": {
-    "with_ikhwan": 4.054509203006899,
-    "without_ikhwan": 3.8816938059091264,
+    "with_ikhwan": 4.054059659883012,
+    "without_ikhwan": 3.8812180207134417,
     "bounds": [
       0.01,
       10000.0
@@ -32,7 +33,7 @@
     "n": 77,
     "min": 36.20726814339193,
     "median": 1184.791505303478,
-    "max": 2520.8680235476086,
+    "max": 2519.8855702192177,
     "bounds": [
       10.0,
       10000.0
@@ -46,6 +47,8 @@
   "failures": [],
   "warnings": [
     "pooling fit gave zero weight to ['V3_pos'] (with_ikhwan)",
-    "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)"
+    "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)",
+    "4 Test book(s) pass the rule with the WRONG author (with_ikhwan, raw): report it with the rule's precision",
+    "4 Test book(s) pass the rule with the WRONG author (without_ikhwan, raw): report it with the rule's precision"
   ]
 }

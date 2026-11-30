@@ -17,6 +17,29 @@
     "n_authors": 11,
     "optimal_temperature": 5.800861834085871,
     "calibration_split": "Cal_6",
+    "book_level": {
+      "p_threshold": 0.85,
+      "log_bf_threshold": 4.6,
+      "decision_scale": "raw",
+      "calibrated": {
+        "n_books": 31,
+        "book_accuracy": 0.6774193548387096,
+        "n_confident": 0,
+        "n_confident_correct": 0,
+        "n_confident_wrong": 0,
+        "confident_precision": null,
+        "n_wrong_books": 10
+      },
+      "raw": {
+        "n_books": 31,
+        "book_accuracy": 0.6774193548387096,
+        "n_confident": 13,
+        "n_confident_correct": 12,
+        "n_confident_wrong": 1,
+        "confident_precision": 0.9230769230769231,
+        "n_wrong_books": 10
+      }
+    },
     "pooling": {
       "beta": {
         "V1_char": 0.021556879153043572,
@@ -51,6 +74,29 @@
     "n_authors": 10,
     "optimal_temperature": 5.866655854568096,
     "calibration_split": "Cal_6",
+    "book_level": {
+      "p_threshold": 0.85,
+      "log_bf_threshold": 4.6,
+      "decision_scale": "raw",
+      "calibrated": {
+        "n_books": 30,
+        "book_accuracy": 0.6666666666666666,
+        "n_confident": 0,
+        "n_confident_correct": 0,
+        "n_confident_wrong": 0,
+        "confident_precision": null,
+        "n_wrong_books": 10
+      },
+      "raw": {
+        "n_books": 30,
+        "book_accuracy": 0.6666666666666666,
+        "n_confident": 12,
+        "n_confident_correct": 11,
+        "n_confident_wrong": 1,
+        "confident_precision": 0.9166666666666666,
+        "n_wrong_books": 10
+      }
+    },
     "pooling": {
       "beta": {
         "V1_char": 0.020396736064663863,

@@ -1,10 +1,11 @@
 {
   "run_folder": "stylometry/pipeline_output/original/booksplit_dupkept",
-  "checked_at": "2026-11-25T16:48:12",
+  "checked_at": "2026-11-29T21:06:19",
   "chunk_set": "original",
   "run_name": "booksplit_dupkept",
   "split": "book",
   "duplicates": "keep",
+  "chunk_words": 300,
   "chunks_per_split": {
     "Train_6": 32901,
     "Test_6": 9084,
@@ -47,6 +48,8 @@
   "failures": [],
   "warnings": [
     "pooling fit gave zero weight to ['V3_pos'] (with_ikhwan)",
-    "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)"
+    "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)",
+    "1 Test book(s) pass the rule with the WRONG author (with_ikhwan, raw): report it with the rule's precision",
+    "1 Test book(s) pass the rule with the WRONG author (without_ikhwan, raw): report it with the rule's precision"
   ]
 }

@@ -10,3 +10,5 @@ git_uncommitted_changes: yes
 slurm_job: 12242101_0
 host: c3004
 started: 2026-11-29T20:57:31-05:00
+versions: numpy 2.5.5, scipy 1.18.1, sklearn 1.9.1, umap 0.6.0, pyarrow 26.0.1
+finished: 2026-11-29T21:06:15-05:00

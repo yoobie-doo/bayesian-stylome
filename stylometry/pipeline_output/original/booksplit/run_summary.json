@@ -1,10 +1,11 @@
 {
   "run_folder": "stylometry/pipeline_output/original/booksplit",
-  "checked_at": "2026-11-25T17:52:12",
+  "checked_at": "2026-11-29T21:07:20",
   "chunk_set": "original",
   "run_name": "booksplit",
   "split": "book",
   "duplicates": "drop",
+  "chunk_words": 300,
   "chunks_per_split": {
     "Train_6": 32622,
     "Test_6": 9084,
@@ -14,8 +15,8 @@
     "Madnun": 438
   },
   "temperature": {
-    "with_ikhwan": 5.804379609157193,
-    "without_ikhwan": 5.880698070919724,
+    "with_ikhwan": 5.804379609157194,
+    "without_ikhwan": 5.880698070919853,
     "bounds": [
       0.01,
       10000.0
@@ -47,6 +48,8 @@
   "failures": [],
   "warnings": [
     "pooling fit gave zero weight to ['V3_pos'] (with_ikhwan)",
-    "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)"
+    "pooling fit gave zero weight to ['V3_pos'] (without_ikhwan)",
+    "1 Test book(s) pass the rule with the WRONG author (with_ikhwan, raw): report it with the rule's precision",
+    "1 Test book(s) pass the rule with the WRONG author (without_ikhwan, raw): report it with the rule's precision"
   ]
 }

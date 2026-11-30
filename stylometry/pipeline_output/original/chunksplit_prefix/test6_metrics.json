@@ -1,68 +1,114 @@
 {
   "test6_6author": {
-    "map_accuracy": 0.7922379244885045,
-    "avg_log_loss": 0.6834600960520141,
-    "avg_brier_score": 0.3061420502877715,
+    "map_accuracy": 0.7928707023834634,
+    "avg_log_loss": 0.6832968513027735,
+    "avg_brier_score": 0.3060741345871434,
     "raw": {
-      "map_accuracy": 0.7922379244885045,
-      "avg_log_loss": 1.5649587362137838,
-      "avg_brier_score": 0.35625207218879107
+      "map_accuracy": 0.7928707023834634,
+      "avg_log_loss": 1.5644000326771985,
+      "avg_brier_score": 0.3562594968102244
     },
     "calibrated": {
-      "map_accuracy": 0.7922379244885045,
-      "avg_log_loss": 0.6834600960520141,
-      "avg_brier_score": 0.3061420502877715
+      "map_accuracy": 0.7928707023834634,
+      "avg_log_loss": 0.6832968513027735,
+      "avg_brier_score": 0.3060741345871434
     },
     "n_test_chunks": 9482,
     "n_authors": 11,
-    "optimal_temperature": 4.054509203006899,
+    "optimal_temperature": 4.054059659883012,
     "calibration_split": "Test_6",
+    "book_level": {
+      "p_threshold": 0.85,
+      "log_bf_threshold": 4.6,
+      "decision_scale": "raw",
+      "calibrated": {
+        "n_books": 92,
+        "book_accuracy": 0.8260869565217391,
+        "n_confident": 1,
+        "n_confident_correct": 1,
+        "n_confident_wrong": 0,
+        "confident_precision": 1.0,
+        "n_wrong_books": 16
+      },
+      "raw": {
+        "n_books": 92,
+        "book_accuracy": 0.8260869565217391,
+        "n_confident": 62,
+        "n_confident_correct": 58,
+        "n_confident_wrong": 4,
+        "confident_precision": 0.9354838709677419,
+        "n_wrong_books": 16
+      }
+    },
     "pooling": {
       "beta": {
-        "V1_char": 0.04975635780539641,
-        "V2_stop": 0.1968826186848731,
+        "V1_char": 0.04978676212460476,
+        "V2_stop": 0.19687956345898494,
         "V3_pos": 0.0
       },
       "per_view_temperature": {
-        "V1_char": 18.764426404664228,
+        "V1_char": 18.75311822163123,
         "V2_stop": 2.19865797309118,
         "V3_pos": 7.091109797667717
       },
-      "cal_nll": 0.6834600960520141,
+      "cal_nll": 0.6832968513027734,
       "n_chunks": 9482,
       "fitted_on": "Test_6"
     }
   },
   "test6_5author": {
-    "map_accuracy": 0.804569922003735,
-    "avg_log_loss": 0.6398063946725866,
-    "avg_brier_score": 0.2880443609959217,
+    "map_accuracy": 0.8047896297923761,
+    "avg_log_loss": 0.6396091778394745,
+    "avg_brier_score": 0.28795871584908755,
     "raw": {
-      "map_accuracy": 0.804569922003735,
-      "avg_log_loss": 1.4055019447929524,
-      "avg_brier_score": 0.33260325047928024
+      "map_accuracy": 0.8047896297923761,
+      "avg_log_loss": 1.4048396971273647,
+      "avg_brier_score": 0.33259150493921885
     },
     "calibrated": {
-      "map_accuracy": 0.804569922003735,
-      "avg_log_loss": 0.6398063946725866,
-      "avg_brier_score": 0.2880443609959217
+      "map_accuracy": 0.8047896297923761,
+      "avg_log_loss": 0.6396091778394745,
+      "avg_brier_score": 0.28795871584908755
     },
     "n_test_chunks": 9103,
     "n_authors": 10,
-    "optimal_temperature": 3.8816938059091264,
+    "optimal_temperature": 3.8812180207134417,
     "calibration_split": "Test_6",
+    "book_level": {
+      "p_threshold": 0.85,
+      "log_bf_threshold": 4.6,
+      "decision_scale": "raw",
+      "calibrated": {
+        "n_books": 87,
+        "book_accuracy": 0.8275862068965517,
+        "n_confident": 1,
+        "n_confident_correct": 1,
+        "n_confident_wrong": 0,
+        "confident_precision": 1.0,
+        "n_wrong_books": 15
+      },
+      "raw": {
+        "n_books": 87,
+        "book_accuracy": 0.8275862068965517,
+        "n_confident": 57,
+        "n_confident_correct": 53,
+        "n_confident_wrong": 4,
+        "confident_precision": 0.9298245614035088,
+        "n_wrong_books": 15
+      }
+    },
     "pooling": {
       "beta": {
-        "V1_char": 0.050349988918617625,
-        "V2_stop": 0.2072695065907123,
+        "V1_char": 0.05038575472528272,
+        "V2_stop": 0.2072653214737763,
         "V3_pos": 0.0
       },
       "per_view_temperature": {
-        "V1_char": 18.543824540763186,
+        "V1_char": 18.531024766668295,
         "V2_stop": 2.2033584594527147,
-        "V3_pos": 6.741481230969523
+        "V3_pos": 6.741481230967919
       },
-      "cal_nll": 0.6398063946725867,
+      "cal_nll": 0.6396091778394745,
       "n_chunks": 9103,
       "fitted_on": "Test_6"
     }
