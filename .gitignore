@@ -34,3 +34,13 @@ slurm/logs/*
 /paper/*.synctex.gz
 /paper/*.toc
 /paper/*.xdv
+/paper/*.lof
+/paper/*.lot
+/paper/*-blx.bib
+/paper/*.synctex(busy)
+/paper/*.auxlock
+
+# Editor and OS clutter
+.DS_Store
+.vscode/
+*.swp
