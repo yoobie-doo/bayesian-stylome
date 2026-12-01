@@ -18,3 +18,19 @@ slurm/logs/*
 /data/chunks.parquet
 /data/chunks.parquet.tmp.*
 /data/chunks_w*.parquet*
+# Local rebuilds (e.g. interpret_contributions.py --rebuild): never tracked, even whitelisted files
+/stylometry/pipeline_output/*/local_*/
+
+# LaTeX build files in paper/
+/paper/*.aux
+/paper/*.bbl
+/paper/*.bcf
+/paper/*.blg
+/paper/*.fdb_latexmk
+/paper/*.fls
+/paper/*.log
+/paper/*.out
+/paper/*.run.xml
+/paper/*.synctex.gz
+/paper/*.toc
+/paper/*.xdv

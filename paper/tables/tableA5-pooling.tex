@@ -1,0 +1,21 @@
+% generated from notes/drafts/draft-2.md by md2tex.py; edit numbers there or here consistently
+\begin{table}[tbp]
+\centering
+\caption{Fitted pooling coefficients (weights), each view's own temperature, and calibration error on unseen books.}\label{tab:A-pooling}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xlll}
+\toprule
+ & 300 words & 600 words & 900 words \\
+\midrule
+β, character 4-grams (weight) & 0.021 (0.12) & 0.012 (0.08) & 0.008 (0.06) \\
+β, function-word trigrams (weight) & 0.151 (0.88) & 0.140 (0.92) & 0.133 (0.94) \\
+β, POS trigrams (weight) & 0.000 (0.00) & 0.000 (0.00) & 0.000 (0.00) \\
+T fitted alone, character 4-grams & 41.0 & 68.1 & 93.0 \\
+T fitted alone, function-word trigrams & 3.5 & 4.3 & 4.9 \\
+T fitted alone, POS trigrams & 14.8 & 23.1 & 31.4 \\
+Pooled T, 11 / 10 candidates & 5.80 / 5.88 & 6.57 / 6.62 & 7.07 / 7.08 \\
+Calibration NLL on Cal & 1.50 & 1.41 & 1.35 \\
+Expected calibration error, unseen books (raw at 300 words: 0.325) & 0.082 & 0.110 & 0.107 \\
+\bottomrule
+\end{tabularx}
+\end{table}

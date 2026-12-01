@@ -1,0 +1,5 @@
+# latexmk configuration: XeLaTeX + biber.   Build: latexmk main.tex   Clean: latexmk -c
+$pdf_mode = 5;          # xelatex -> xdv -> pdf
+$bibtex_use = 2;        # run biber when needed; remove .bbl on clean
+$xelatex = 'xelatex -interaction=nonstopmode -file-line-error -synctex=1 %O %S';
+@generated_exts = (@generated_exts, 'run.xml', 'bbl', 'xdv', 'synctex.gz');

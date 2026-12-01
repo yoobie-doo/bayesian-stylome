@@ -1,0 +1,15 @@
+\section{Corpus}\label{sec:corpus}
+
+\paragraph{Candidate authors.} The eleven candidates (Table~\ref{tab:authors}) were chosen under the guidance of Kenneth Garden, by intellectual domain, period and lines of influence on and from al-Ghazālī. All texts come from OpenITI (release 2025.1.9; \cite{nigst_openiti_2025}).
+
+\input{tables/table1-authors}
+
+The Sufi Muḥyī al-Dīn Ibn ʿArabī and al-Ghazālī's student, the Mālikī jurist Abū Bakr ibn al-ʿArabī, were confused in \textcite{nur_beyond_2026}; we call them Ibn ʿArabī and Ibn al-ʿArabī al-Ishbīlī.
+
+\paragraph{Disputed text.} Of the \emph{maḍnūn} works in OpenITI, this paper analyses the \emph{Maʿārij} (131 chunks). Its reuse is set aside under the rule in \S\ref{sec:evaluation}, leaving 76 clean chunks.
+
+\paragraph{Preprocessing.} Texts are cleaned with the OpenITI toolkit and cut into 300-word chunks, the size of KITAB's milestones. Clitics stay attached, preserving the particle signal; part-of-speech tags come from CAMeL Tools' maximum-likelihood disambiguator; function words follow a normalised stop-word list \parencite{alrefaie_mohataherarabic-stop-words_2019}.
+
+\paragraph{Corpus audit.} A within-author audit of shared 8-word sequences showed that book folders are not independent: many are parts, abridgements, collections or editions of one work (\S\ref{sec:evaluation}). It also found two misattributed records, removed and reported upstream: a \enquote{Hidāya} under Ibn Sīnā that is the logic of his \emph{Shifāʾ}, and a \emph{Tafsīr} under Ibn ʿArabī that is al-Qāshānī's \emph{Taʾwīlāt} (Appendix~\ref{app:errors}).
+
+\paragraph{Errors in the earlier analysis.} \textcite{nur_beyond_2026} used the uncorrected corpus and swapped the two Ibn ʿArabīs' metadata: the profile it read as al-Ghazālī's student, and as the signature of his school, was Ibn ʿArabī's corpus. Metadata errors pass silently into interpretation (Appendix~\ref{app:errors}).

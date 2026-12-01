@@ -1,0 +1,83 @@
+% Appendix: tables and figures (the call allows them in an appendix; captions and notes count
+% towards the word limit). Tables and figures are numbered A1, A2, ...
+\renewcommand{\thetable}{A\arabic{table}}\setcounter{table}{0}
+\renewcommand{\thefigure}{A\arabic{figure}}\setcounter{figure}{0}
+
+\section{Supplementary material}\label{app}
+
+\subsection{Errors in the earlier analysis and their effect}\label{app:errors}
+\input{tables/tableA1-errors}
+
+\subsection{The evaluation split}\label{app:split}
+\input{tables/tableA2-split}
+
+\noindent\emph{Note.} Block-split books (test chunks are a later part of a training book, after five-chunk gaps): al-Makkī's \emph{Qūt al-qulūb}, al-Juwaynī's \emph{al-Jamʿ wa-l-farq}, Ibn ʿArabī's \emph{Futūḥāt}, Ibn al-ʿArabī al-Ishbīlī's \emph{Aḥkām al-Qurʾān}; al-Qushayrī's \emph{Laṭāʾif al-ishārāt} and al-Ṭurṭūshī's \emph{Sirāj al-mulūk} are block-split between training and calibration only. Rules: work groups link books when $\ge$ 20\% of one book's chunks share more than 20\% of their 8-word sequences with the other; targets 70/10/20 within five points; the largest group stays in training; seed 42. The 600- and 900-word splits are derived from this one by merging consecutive chunks, so every book keeps its side (per-author shares change by $\le$ 0.2 points).
+
+\subsection{The reuse rule}\label{app:reuse}
+\input{tables/tableA3-sources}
+\input{tables/tableA4-groups}
+
+\noindent\emph{Note.} Words reused: Ibn Sīnā 7,354 (18.8\%), al-Ghazālī 6,432 (16.4\%), other 980 (2.5\%) of 39,181. The alignments (KITAB data release 2023.1.8) were computed on an earlier OpenITI release than our texts (2025.1.9), so they are placed by their 5-word sequences, not by milestone numbers; all 239 were placed, and each chunk defined by the rule matches the scored chunk word for word. All 14 chunks flagged by an earlier exact-match check are Passim reuse chunks. The manual separation of \textcite{nur_beyond_2026} removed almost all Ibn Sīnā text (127 aligned words left, 0.5\%) but also about 4,000 words that Passim does not link to Ibn Sīnā and whose 4-word overlap with his corpus (4.1\%) equals that of ordinary \emph{Maʿārij} text (4.4\%). Rule committed before scoring (git \texttt{ecb5e0e1b}).
+
+\subsection{Pooling and calibration by chunk length}\label{app:pooling}
+\input{tables/tableA5-pooling}
+
+\subsection{Stylistic rigidity and error attraction}\label{app:alpha0}
+\input{tables/tableA6-alpha0}
+
+\subsection{The decision rule on each test book}\label{app:books}
+\input{tables/tableA7-books}
+
+\subsection{Uncertainty of the unseen-book accuracy}\label{app:bootstrap}
+\input{tables/tableA8-bootstrap}
+
+\subsection{The \emph{Maʿārij}: all scorings}\label{app:maarij}
+\input{tables/tableA9-maarij}
+
+\subsection{Tracing the \emph{Risāla} verdict}\label{app:risala}
+\input{tables/tableA10-risala-views}
+\input{tables/tableA11-risala-features}
+
+\noindent\emph{Note.} Figure~\ref{fig:A-waterfall} shows the same decomposition as a waterfall. The decomposition reproduces the model's own log-likelihoods for all 379 chunks (difference below $10^{-6}$) and the committed run's pooled log-odds (difference $1.4\times10^{-14}$). The concentration and feature terms both depend on $\alpha_0$ and trade off, so their split is indicative; the ranking of features within a view is the interpretable part. Code: \path{stylometry/interpret_contributions.py}.
+
+\subsection{Further figures}\label{app:figures}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig1_leakage_per_author.pdf}
+  \caption{Accuracy per author, chunk-level vs book-level split.}\label{fig:A-leakage}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig2_confusion_booksplit.pdf}
+  \caption{Confusion matrix, book-level split, authors grouped by field.}\label{fig:A-confusion}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{fig3_accuracy_per_test_book.pdf}
+  \caption{Accuracy per test book, unseen vs block-split.}\label{fig:A-books}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.6\linewidth]{fig11_reliability_by_length.pdf}
+  \caption{Reliability of calibrated chunk posteriors on unseen books, by chunk length.}\label{fig:A-reliability}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{fig13_alpha0_by_length.pdf}
+  \caption{Estimated $\alpha_0$ by chunk length.}\label{fig:A-alpha0}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{fig15_risala_waterfall.pdf}
+  \caption{Why the \emph{Risāla} goes to al-Makkī: contributions to the book log-odds, adding up to +2.68 (n-grams transliterated; $\cdot$ = space).}\label{fig:A-waterfall}
+\end{figure}
+
+\subsection{Reproducibility}\label{app:repro}
+
+Code, splits, reuse tables and result files: \href{https://github.com/yoobie-doo/bayesian-stylome}{bayesian-stylome}. Every run records the corpus fingerprint, git commit and package versions; the two chunk sets give identical non-target outputs; vocabularies are deterministic. Final runs: \texttt{booksplit}, \path{booksplit_dupkept}, \path{chunksplit_prefix}, \path{booksplit_w600}, \path{booksplit_w900}; \emph{Maʿārij} scoring: \path{score_maarij.py}; reuse rule: \path{make_reuse_table.py}.

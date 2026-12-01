@@ -1,0 +1,21 @@
+\section{Method}\label{sec:method}
+
+\paragraph{Features.} Each chunk is represented in three views, with vocabularies fitted on the training split: character 4-grams (the 2,000 most frequent), function-word trigrams taken from the sequence left once content words are removed (500), and part-of-speech trigrams (500). Each view uses one n-gram order, so overlapping orders are not counted twice, and frequency ties at the cut-off are broken alphabetically, so the vocabulary does not depend on the machine.
+
+\paragraph{Model.} For author $a$ and view $m$, the counts $\mathbf{x}$ of a chunk with $N$ features are Dirichlet-Multinomial:
+\begin{equation*}
+  \log P(\mathbf{x}\mid a,m)=\log\Gamma(\alpha_0)-\log\Gamma(N+\alpha_0)+\sum_i\bigl[\log\Gamma(x_i+\alpha_i)-\log\Gamma(\alpha_i)\bigr],
+\end{equation*}
+with $\boldsymbol{\alpha}=\alpha_0\,\mathbf{f}+\epsilon$, where $\mathbf{f}$ is the author's relative feature frequency in training ($\epsilon=10^{-6}$). The concentration $\alpha_0$ is estimated per author and view by maximising the marginal likelihood of the author's training chunks \parencite[cf.][]{minka_estimating_2000}, here by a bounded one-dimensional search. We call it stylistic rigidity: a high value means chunks stay close to the author's average profile (see \S\ref{sec:results} for a caveat).
+
+\paragraph{Attribution.} Under a uniform prior each view gives a chunk log-posterior, strongly overconfident because overlapping n-grams in a 300-word passage are counted as independent evidence. The views are combined by log-linear pooling,
+\begin{equation*}
+  \log P(a\mid\mathbf{x})=\sum_m \beta_m\log P_m(a\mid\mathbf{x})-\log Z,\qquad \beta_m\ge 0,
+\end{equation*}
+with $\boldsymbol\beta$ minimising the negative log-likelihood of the true authors of the calibration chunks, a convex fit. This generalises temperature scaling: $w_m=\beta_m/\sum_k\beta_k$ are the view weights and $T=1/\sum_k\beta_k$ the temperature, so raw ($T=1$) and calibrated scores are both available. A book's score is the renormalised mean of its chunk log-posteriors.
+
+\paragraph{The book-level decision.} For each book we report the top author, its probability, the entropy and the log Bayes factor against the runner-up. Averaging does not accumulate evidence, so a calibrated book score is no more confident than a typical chunk, and no book could reach the conventional thresholds ($P > 0.85$, $\log \mathrm{BF} > 4.6$). We therefore apply them to the raw book score, as a decision rule rather than as probabilities, and measure its reliability on the test books (\S\ref{sec:evaluation}). The scale was chosen after seeing the test results; the thresholds were fixed in advance.
+
+\paragraph{Ikhwān control.} The Ikhwān al-Ṣafāʾ are a collective whose profile may act as a catch-all, so every attribution is repeated without them, with the pooling refitted.
+
+\paragraph{Why a count model.} We use a count-based Dirichlet-Multinomial model deliberately. The failures we document arise from the corpus and the task, single-book authors, genre shift and pervasive reuse, which a more expressive model would be more, not less, able to exploit; pretrained language models also risk having seen the texts under study, a contamination our book-level split cannot control. Our evaluation design is model-agnostic, and comparing neural models within it is the natural next step.

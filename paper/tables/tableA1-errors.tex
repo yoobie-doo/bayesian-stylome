@@ -1,0 +1,17 @@
+% generated from notes/drafts/draft-2.md by md2tex.py; edit numbers there or here consistently
+\begin{table}[tbp]
+\centering
+\caption{Errors in the earlier analysis \parencite{nur_beyond_2026} and their effect.}\label{tab:A-errors}
+\footnotesize
+\begin{tabularx}{\linewidth}{p{2.8cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Error & Evidence & Effect on \textcite{nur_beyond_2026} \\
+\midrule
+The two Ibn ʿArabīs swapped in the metadata & The thesis gives "Abū Bakr ibn al-ʿArabī, d. 1148" 7,573 chunks: exactly the Ibn ʿArabī folder (6,859) plus the 714-chunk al-Qāshānī \emph{Taʾwīlāt}; its "Ibn ʿArabī, d. 1240" has 4,945, matching the Ibn al-ʿArabī al-Ishbīlī folder (4,949) & The $\approx$ 0.15 share read as al-Ghazālī's student, and the "school" reading, belong to Ibn ʿArabī, born 54 years after al-Ghazālī died \\
+Mislabelled Ibn Sīnā record & "Hidāya fī al-manṭiq" (1,456 chunks) is the logic of the \emph{Shifāʾ} & Ibn Sīnā's profile counted the \emph{Shifāʾ} logic twice \\
+Misattributed Ibn ʿArabī \emph{Tafsīr} & Al-Qāshānī's \emph{Taʾwīlāt}: the text names al-Qāshānī's teacher Nūr al-Dīn ʿAbd al-Ṣamad as deceased (714 chunks) & A 14th-century author's text in Ibn ʿArabī's profile \\
+Chunk-level split & Neighbouring chunks of the same book in training and validation & Optimistic accuracy and calibration (Table 2, first column) \\
+Reuse left in the \emph{Maʿārij} & Passim aligns 16.4\% of the text with al-Ghazālī's works (26 reuse chunks of 131) & The Ghazālī share partly reflected copied text (Table 3, "All") \\
+\bottomrule
+\end{tabularx}
+\end{table}

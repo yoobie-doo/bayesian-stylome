@@ -1,0 +1,43 @@
+% generated from notes/drafts/draft-2.md by md2tex.py; edit numbers there or here consistently
+\begin{table}[p]
+\centering
+\caption{The decision rule on each test book: raw book scores at 300 words; rule outcome at 300 / 600 / 900 words (\checkmark\ correct pass, \ding{55}\ wrong pass, -- no pass); $^{*}$ = block-split book.}\label{tab:A-books}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrr>{\raggedright\arraybackslash}Xl}
+\toprule
+Test book & Chunks & Chunk accuracy & Top author (raw P / log BF) & Rule 300 / 600 / 900 \\
+\midrule
+al-Fārābī: FiCaql & 12 & 0.83 & = true author (1.00 / 6.9) & \checkmark / – / – \\
+al-Fārābī: AraAhlMadina & 75 & 0.83 & = true author (0.99 / 4.8) & \checkmark / – / – \\
+al-Fārābī: Fusus & 15 & 0.60 & = true author (0.80 / 1.5) & – / – / – \\
+Ibn Sīnā: ShifaTabiciyyat & 940 & 0.80 & = true author (1.00 / 5.3) & \checkmark / \checkmark / \checkmark \\
+Ibn Sīnā: IsharatWaTanbihat & 75 & 0.76 & = true author (0.99 / 4.8) & \checkmark / \checkmark / \checkmark \\
+Ibn Sīnā: MacrifatNafsNatiq & 8 & 0.00 & Ikhwān al-Ṣafāʾ (0.94 / 2.8) & – / – / – \\
+Ibn Sīnā: Siyasa & 16 & 0.06 & Ikhwān al-Ṣafāʾ (0.85 / 2.0) & – / – / – \\
+Ibn Sīnā: DanishNamaCalai & 92 & 0.07 & al-Fārābī (0.82 / 1.8) & – / – / – \\
+Ikhwān al-Ṣafāʾ: RisalatJamica & 320 & 0.77 & = true author (1.00 / 6.6) & \checkmark / \checkmark / \checkmark \\
+Fakhr al-Dīn al-Rāzī: AsasTaqdis & 120 & 0.84 & = true author (1.00 / 8.1) & \checkmark / \checkmark / \checkmark \\
+Fakhr al-Dīn al-Rāzī: CismatAnbiya & 63 & 0.95 & = true author (1.00 / 7.7) & \checkmark / \checkmark / \checkmark \\
+Fakhr al-Dīn al-Rāzī: MacalimUsulDin & 78 & 0.76 & = true author (1.00 / 6.4) & \checkmark / \checkmark / \checkmark \\
+Fakhr al-Dīn al-Rāzī: MatalibCaliya & 1704 & 0.55 & = true author (1.00 / 6.1) & \checkmark / \checkmark / \checkmark \\
+Fakhr al-Dīn al-Rāzī: Mahsul & 822 & 0.56 & = true author (0.87 / 1.9) & – / – / – \\
+Fakhr al-Dīn al-Rāzī: TahbirCilmTacbir & 72 & 0.21 & al-Ghazālī (0.26 / 0.2) & – / – / – \\
+al-Ghazālī: Iqtisad & 145 & 0.70 & = true author (0.98 / 4.2) & – / \checkmark / \checkmark \\
+al-Ghazālī: Fadaih & 156 & 0.60 & = true author (0.98 / 3.9) & – / \checkmark / \checkmark \\
+al-Ghazālī: MizanCamal & 110 & 0.54 & = true author (0.93 / 2.7) & – / – / – \\
+al-Ghazālī: MajmucatRasail & 755 & 0.35 & = true author (0.82 / 1.6) & – / – / – \\
+al-Ghazālī: MishkatAnwar & 60 & 0.22 & Ibn ʿArabī (0.76 / 1.5) & – / – / – \\
+al-Ghazālī: MaqsadAsna & 115 & 0.36 & = true author (0.69 / 0.8) & – / – / – \\
+al-Ghazālī: ZadAkhirat & 105 & 0.20 & Abū Ṭālib al-Makkī (0.34 / 0.6) & – / – / – \\
+al-Ghazālī: AsnafMaghrurin & 21 & 0.29 & Abū Ṭālib al-Makkī (0.54 / 0.2) & – / – / – \\
+al-Juwaynī: JamcWaFarq$^{*}$ & 150 & 0.95 & = true author (1.00 / 9.7) & \checkmark / \checkmark / \checkmark \\
+Ibn al-ʿArabī al-Ishbīlī: AhkamQuran$^{*}$ & 746 & 0.86 & = true author (1.00 / 8.6) & \checkmark / \checkmark / \checkmark \\
+Ibn al-ʿArabī al-Ishbīlī: CawasimMinQawasim & 238 & 0.26 & al-Ghazālī (0.79 / 1.6) & – / – / – \\
+al-Ṭurṭūshī: Hawadith & 71 & 0.20 & Ibn al-ʿArabī al-Ishbīlī (0.99 / 5.5) & \ding{55} / \ding{55} / \ding{55} \\
+Abū Ṭālib al-Makkī: QutQulub$^{*}$ & 255 & 0.55 & = true author (0.95 / 3.3) & – / – / – \\
+al-Qushayrī: RisalaQushayriyya & 379 & 0.01 & Abū Ṭālib al-Makkī (0.84 / 2.0) & – / – / – \\
+Ibn ʿArabī: FutuhatMakkiyya$^{*}$ & 1273 & 0.83 & = true author (1.00 / 7.8) & \checkmark / \checkmark / \checkmark \\
+Ibn ʿArabī: MasailLiIdah & 93 & 0.82 & = true author (1.00 / 6.5) & \checkmark / \checkmark / \checkmark \\
+\bottomrule
+\end{tabularx}
+\end{table}

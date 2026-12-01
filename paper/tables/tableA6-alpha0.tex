@@ -1,0 +1,24 @@
+% generated from notes/drafts/draft-2.md by md2tex.py; edit numbers there or here consistently
+\begin{table}[tbp]
+\centering
+\caption{$\alpha_0$ per author and view, training size, test accuracy, and how often each author is predicted relative to its test chunks (300 words).}\label{tab:A-alpha0}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}X>{\raggedleft\arraybackslash}X>{\raggedleft\arraybackslash}X>{\raggedleft\arraybackslash}X>{\raggedleft\arraybackslash}X>{\raggedleft\arraybackslash}X}
+\toprule
+Author & $\alpha_0$ char & $\alpha_0$ function words & $\alpha_0$ POS & Training chunks & Test accuracy & Predicted ÷ actual \\
+\midrule
+al-Fārābī & 852 & 62 & 727 & 378 & 0.79 & 5.87 \\
+Ibn Sīnā & 993 & 35 & 781 & 4,461 & 0.72 & 1.28 \\
+Ikhwān al-Ṣafāʾ & 1,018 & 32 & 571 & 1,437 & 0.77 & 1.96 \\
+Fakhr al-Dīn al-Rāzī & 1,500 & 93 & 1,084 & 10,109 & 0.57 & 0.62 \\
+al-Ghazālī & 1,268 & 70 & 933 & 5,327 & 0.41 & 0.70 \\
+al-Juwaynī & 1,160 & 160 & 1,555 & 513 & 0.95 & 1.09 \\
+Ibn al-ʿArabī al-Ishbīlī & 1,688 & 94 & 1,237 & 3,501 & 0.72 & 0.86 \\
+al-Ṭurṭūshī & 1,692 & 42 & 1,068 & 303 & 0.20 & 6.32 \\
+Abū Ṭālib al-Makkī & 1,382 & 50 & 952 & 882 & 0.55 & 2.37 \\
+al-Qushayrī & 1,627 & 66 & 1,012 & 1,181 & 0.01 & 0.17 \\
+Ibn ʿArabī & 1,356 & 67 & 1,098 & 4,809 & 0.83 & 1.10 \\
+\textbf{Median $\alpha_0$ at 300 / 600 / 900 words} & 1,356 / 1,962 / 2,479 & 66 / 96 / 137 & 1,012 / 1,536 / 1,932 &  &  &  \\
+\bottomrule
+\end{tabularx}
+\end{table}

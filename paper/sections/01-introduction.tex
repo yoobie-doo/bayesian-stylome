@@ -1,0 +1,13 @@
+\section{Introduction}\label{sec:intro}
+
+Stylometry asks who wrote a text by measuring habits of language that writers rarely control. In classical Arabic writing, authors routinely copied their predecessors, reused their own earlier work, abridged and compiled, often without marking where one voice ends and another begins. A model applied to such a text may recognise the copied passages and mistake their source for the author. Standard evaluation hides the problem: random chunk splits, copied text left in place and uncalibrated scores make attributions look more certain than they are.
+
+\emph{Maʿārij al-Quds}, a treatise on the soul attributed to al-Ghazālī, is a sharp instance: its authenticity has been debated for nearly a century, and it reproduces passages both from Ibn Sīnā and from al-Ghazālī's own works. An earlier version of this study \parencite{nur_beyond_2026} found a confident Ghazalian attribution. Auditing it exposed leakage from a chunk-level split, two misattributed corpus records, swapped metadata for two authors named Ibn ʿArabī, and reuse left inside the text being attributed.
+
+We rebuild the analysis around these constraints, taking up DH2027's theme of creativity under constraint: the method is shaped by the archive's imperfections rather than despite them. We contribute:
+\begin{enumerate}
+  \item an evaluation design for attribution under archival constraints: splits by work group, calibration on held-out books, and a reuse rule, a decision rule and a reading of the result fixed before scoring;
+  \item what that design reveals: chunk-level splitting inflates accuracy by twenty points, errors follow genre and corpus composition, and the decision rule cannot confirm al-Ghazālī's own works;
+  \item a reuse-aware scoring of the \emph{Maʿārij} whose negative result is itself informative;
+  \item two corrected OpenITI records, reported upstream.
+\end{enumerate}

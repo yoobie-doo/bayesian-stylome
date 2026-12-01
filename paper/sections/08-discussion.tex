@@ -1,0 +1,18 @@
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Interpretation.} Read against the expectations fixed in \S\ref{sec:evaluation}, the result is negative in a precise sense: with this corpus and model, stylometry can neither confirm nor exclude al-Ghazālī as the author of the \emph{Maʿārij}. Its clean verdicts follow the model's known bias (the Ikhwān, Ibn Sīnā) and the pull of mystical writing (Ibn ʿArabī), as on the test books. Of the three hypotheses, only the composite one holds, and in a documented rather than stylometric sense: about a third of the text is verbatim reuse. For compiled texts, attribution is a question about the author's own prose, and it needs reuse detection and stylometry together. The historical argument is the subject of a fuller reanalysis in preparation.
+
+This reverses \textcite{nur_beyond_2026}. Its \enquote{school} share was Ibn ʿArabī's mislabelled corpus, its chunk-level split let 62 of 92 books pass the rule, and it left al-Ghazālī's own words in the text; because the model also changed, the reversal cannot be apportioned among these corrections.
+
+\paragraph{What stylometry can establish.} A posterior measures affinity, not authorship: a forger from al-Ghazālī's school would look genuine, and quotation, paraphrase and absorbed idiom leave converging traces, of which only verbatim reuse is removed. Stylometric evidence must be weighed with manuscripts, citations and doctrine.
+
+\paragraph{Limitations.}
+\begin{itemize}
+  \item \textbf{Closed candidate set.} An absent author yields the nearest candidate, and small or dispersed profiles, the Ikhwān above all, attract atypical text.
+  \item \textbf{Independence.} Calibration repairs chunks, not books: the raw-scale rule rests on 14 confident verdicts.
+  \item \textbf{Reuse detection.} Passim misses paraphrase and undigitised sources.
+  \item \textbf{Thin ground truth.} Six single-book authors, 27 unseen test books, and debated labels, such as the final section of the \emph{Mishkāt} \parencite{watt_forgery_1949}.
+  \item \textbf{Tagging.} Part-of-speech tags come from CAMeL Tools v1.5.7 with the \texttt{calima-msa-r13} database, developed mainly for Modern Standard Arabic.
+\end{itemize}
+
+\paragraph{Future work.} A transformer baseline within the same evaluation is the natural next step, as is a book-level calibration that lets evidence grow with book length.

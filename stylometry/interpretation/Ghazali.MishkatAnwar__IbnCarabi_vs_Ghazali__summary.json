@@ -1,0 +1,32 @@
+{
+  "book": "Ghazali.MishkatAnwar",
+  "author_a": "IbnCarabi",
+  "author_b": "Ghazali",
+  "n_chunks": 60,
+  "reference_run": "booksplit",
+  "check2_max_difference": 2.220446049250313e-15,
+  "views": {
+    "V1_char": {
+      "beta": 0.02143293248886706,
+      "features": 1.2979057040083632,
+      "alpha0_term": -0.9564016351538877,
+      "alpha0_a": 1356.0626396733262,
+      "alpha0_b": 1268.3012103944395
+    },
+    "V2_stop": {
+      "beta": 0.15085076832600808,
+      "features": -0.12107921343367896,
+      "alpha0_term": 0.038143564657077286,
+      "alpha0_a": 66.90940120311335,
+      "alpha0_b": 69.78566148964856
+    },
+    "V3_pos": {
+      "beta": 0.0,
+      "features": 0.0,
+      "alpha0_term": -0.0,
+      "alpha0_a": 1097.5836612301769,
+      "alpha0_b": 932.5656218988562
+    }
+  },
+  "total_calibrated_log_odds": 0.25856842007787395
+}

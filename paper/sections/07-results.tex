@@ -1,0 +1,33 @@
+\section{Results}\label{sec:results}
+
+\paragraph{Held-out evaluation.} Under the chunk-level split of \textcite{nur_beyond_2026}, the model attributes 79.3\% of test chunks correctly. Under the book-level split it attributes 60.6\% across eleven candidates (chance: 9\%), and 53.0\% on the 27 unseen books (95\% interval 40--64\%, resampling whole books); on the four block-split books, 81.6\% (Table~\ref{tab:test}). Leakage also hides failures: al-Qushayrī falls from 82\% to 1\%. Restoring the duplicate books changes nothing (60.7\%).
+
+\input{tables/table2-test}
+
+\paragraph{Calibration and pooling.} Fitted alone, the views need temperatures of 41 (characters), 15 (part of speech) and 3.5 (function words); pooling weights them 12\%, 0\% and 88\%. Calibrated chunks on unseen books are slightly underconfident (expected calibration error 0.08; raw 0.33; Appendix~\ref{app:pooling}).
+
+\paragraph{Where the model fails.} Errors follow genre and corpus composition. Six authors are represented in training by a single book. Al-Ghazālī's test books are recognised in only 41\% of their chunks, and his mystical works go to Sufi authors: \emph{Zād al-ākhira} and \emph{Aṣnāf al-maghrūrīn} to Abū Ṭālib al-Makkī, and the \emph{Mishkāt al-anwār}, attributed to him (\S\ref{sec:discussion}), to Ibn ʿArabī. Some authors absorb errors (al-Ṭurṭūshī is predicted 6.3 times as often as he occurs, al-Fārābī 5.9), above all those with small training sets and dispersed profiles (Spearman $\rho = -0.65$, $-0.64$; Appendix~\ref{app:alpha0}).
+
+\paragraph{Tracing a misattribution.} The log-odds between two authors decomposes exactly into per-feature terms and a term set by chunk length and the two concentrations $\alpha_0$, so any verdict can be traced (Appendix~\ref{app:risala}, Figure~\ref{fig:A-waterfall}). Al-Qushayrī's \emph{Risāla}, given to al-Makkī, shows both mechanisms. Its features favouring al-Makkī are formulas of transmitted reports: \emph{ʿan \ldots\ b.\ \ldots\ ʿan} occurs 32 times per 1,000 function-word trigrams in the \emph{Risāla} and never in al-Qushayrī's only training book, a Qur'an commentary. Most of the margin comes from the concentration term: his profile, learned from that one book, is tight, so a text unlike it is penalised as a whole (the two parts trade off, so their split is indicative). The error is one of genre and corpus, not of authorial habit.
+
+\paragraph{Stylistic rigidity.} Estimated $\alpha_0$ beats a fixed baseline on held-out data in every view, but it rises with chunk length (median 66, 96 and 137 at 300, 600 and 900 words) and partly describes single books, so it is not a property of authors alone (Appendix~\ref{app:alpha0}).
+
+\paragraph{The decision rule on known books.} Applied to the 31 test books, the rule passes 14, of which 13 are correct (0.93, 95\% interval 0.69--0.99); its one confident error gives al-Ṭurṭūshī's \emph{Ḥawādith} to Ibn al-ʿArabī al-Ishbīlī (Figure~\ref{fig:rule}; Appendix~\ref{app:books}). On the calibrated scale no book comes close (maximum $P$ 0.73, log BF 1.68). None of al-Ghazālī's eight test books passes at 300 words (he is top author for five; highest log BF 4.2). At 600 and 900 words two pass; longer chunks raise unseen-book accuracy, but the intervals overlap (Table~\ref{tab:test}).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig8_book_rule_test.pdf}
+  \caption{The decision rule on the 31 test books: raw book log BF; filled markers pass; orange marks a wrong top author.}\label{fig:rule}
+\end{figure}
+
+\paragraph{The \emph{Maʿārij}.} Table~\ref{tab:maarij} reports the four scorings, and Figure~\ref{fig:trace} shows the text chunk by chunk (full results: Appendix~\ref{app:maarij}).
+
+\input{tables/table3-maarij}
+
+The positive control holds: the Ibn Sīnā passages go to him at every length, from held-out sources, and pass the rule at 900 words. The sanity check holds only in part: al-Ghazālī's copied words go to him without the Ikhwān and at longer chunks, never passing, but at the main setting to the Ikhwān (calibrated 0.26 against his 0.24). The clean text is never attributed to al-Ghazālī and never passes. Its top author shifts with the setting, among the Ikhwān, Ibn Sīnā and Ibn ʿArabī, with log BF at most 1.1 and chunks split among four authors; al-Ghazālī ranks second to fourth. Scoring the whole text instead gives Ibn Sīnā: the copied passages decide the naïve verdict, and in Figure~\ref{fig:trace} the posterior follows them.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig14_maarij_chunk_trace.pdf}
+  \caption{The \emph{Maʿārij} chunk by chunk: calibrated posterior of four candidates per 300-word chunk; grey bands mark al-Ghazālī reuse, hatched bands Ibn Sīnā reuse.}\label{fig:trace}
+\end{figure}

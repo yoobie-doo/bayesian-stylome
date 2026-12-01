@@ -1,0 +1,32 @@
+{
+  "book": "IbnHawazinQushayri.RisalaQushayriyya",
+  "author_a": "AbuTalibMakki",
+  "author_b": "IbnHawazinQushayri",
+  "n_chunks": 379,
+  "reference_run": "booksplit",
+  "check2_max_difference": 1.4210854715202004e-14,
+  "views": {
+    "V1_char": {
+      "beta": 0.02143293248886706,
+      "features": 0.05046198475453755,
+      "alpha0_term": 2.1632977207561237,
+      "alpha0_a": 1381.9907212241271,
+      "alpha0_b": 1626.642298853753
+    },
+    "V2_stop": {
+      "beta": 0.15085076832600808,
+      "features": 0.23591546124649346,
+      "alpha0_term": 0.22978151817280543,
+      "alpha0_a": 49.758818431232264,
+      "alpha0_b": 65.63793238923994
+    },
+    "V3_pos": {
+      "beta": 0.0,
+      "features": 0.0,
+      "alpha0_term": 0.0,
+      "alpha0_a": 952.1485760673619,
+      "alpha0_b": 1012.0920514847145
+    }
+  },
+  "total_calibrated_log_odds": 2.67945668492996
+}

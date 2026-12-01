@@ -1,0 +1,67 @@
+% =====================================================================================
+% DH2027 long paper. Build with XeLaTeX + biber:   latexmk main.tex   (see latexmkrc, README.md)
+% Text: sections/*.tex (converted from notes/drafts/draft-2.md); tables: tables/*.tex (generated
+% from draft-2's markdown tables); figures: figs/ (written by stylometry/results.ipynb).
+% \TODO{...} marks open items (printed in red); remove before submission.
+% =====================================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---- Fonts and language (XeLaTeX) ---------------------------------------------------
+\usepackage{fontspec}
+\setmainfont{Noto Serif}            % covers transliteration: ā ī ū ḥ ṣ ṭ ẓ ḍ ʿ ʾ
+\setsansfont{Noto Sans}
+\newfontfamily\arabicfont[Script=Arabic,Scale=1.05]{Amiri}
+\TeXXeTstate=1                      % right-to-left runs for the few Arabic n-grams (appendix)
+\newcommand{\ar}[1]{{\arabicfont\beginR #1\endR}}
+\usepackage[british]{babel}
+\usepackage{csquotes}
+
+% ---- Layout ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{pifont}                 % \ding{55} (wrong pass) in appendix tables
+\usepackage{graphicx}
+\graphicspath{{figs/}}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\newcommand{\TODO}[1]{\textcolor{red}{[\textbf{TODO:} #1]}}
+
+% ---- Bibliography (biblatex + biber) ----------------------------------------------------
+\usepackage[style=authoryear,backend=biber,maxcitenames=2,uniquename=false,uniquelist=false,
+            dashed=false,giveninits=true]{biblatex}
+\addbibresource{citations.bib}
+\DeclareFieldFormat{postnote}{#1}   % in-text page notes without "pp." (Watt 1952, 24–29)
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}                   % \path{...} and URLs may break at any character
+
+% ---- Title ------------------------------------------------------------------------------
+\title{What Can Stylometry Say About a Compiled Text?\\[0.3em]
+\large Reuse, Leakage and Calibrated Uncertainty in the Attribution of \emph{Maʿārij al-Quds}}
+\author{Ayub Mohamed Nur\\ \small{Khoury College of Computer Sciences, Northeastern University, Boston, MA, USA}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-related-work}
+\input{sections/04-corpus}
+\input{sections/05-method}
+\input{sections/06-evaluation}
+\input{sections/07-results}
+\input{sections/08-discussion}
+\input{sections/09-conclusion}
+
+\printbibliography
+
+\input{sections/ai-disclosure}
+
+\clearpage
+\appendix
+\input{sections/appendix}
+
+\end{document}

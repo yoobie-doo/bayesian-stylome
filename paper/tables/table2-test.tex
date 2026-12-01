@@ -1,0 +1,20 @@
+% generated from notes/drafts/draft-2.md by md2tex.py; edit numbers there or here consistently
+\begin{table}[tbp]
+\centering
+\caption{Test results. Raw: $T=1$; brackets: 95\% interval over unseen books.}\label{tab:test}
+\small
+\begin{tabularx}{\linewidth}{p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+ & Chunk-level split & Book split, 300 words & 600 words & 900 words \\
+\midrule
+Test chunks & 9,482 & 9,084 & 4,522 & 3,002 \\
+Accuracy: all chunks & 0.793 & 0.606 & 0.666 & 0.688 \\
+Accuracy: unseen books & — & \textbf{0.530} (0.40–0.64) & 0.597 (0.45–0.70) & 0.622 (0.46–0.72) \\
+Accuracy: block-split books & — & 0.816 & 0.855 & 0.868 \\
+Log loss, calibrated (raw) & 0.68 (1.56) & 1.29 (2.76) & 1.16 (2.79) & 1.10 (2.89) \\
+Temperature T & 4.05 & 5.80 & 6.57 & 7.07 \\
+Test books: top author correct & 76/92 & 21/31 & 22/31 & 22/31 \\
+Books passing the rule (wrong) & 62 (4) & 14 (1) & 14 (1) & 14 (1) \\
+\bottomrule
+\end{tabularx}
+\end{table}
