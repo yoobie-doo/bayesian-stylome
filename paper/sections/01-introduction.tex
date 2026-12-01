@@ -1,6 +1,6 @@
 \section{Introduction}\label{sec:intro}
 
-Stylometry asks who wrote a text by measuring habits of language that writers rarely control. In classical Arabic writing, authors routinely copied their predecessors, reused their own earlier work, abridged and compiled, often without marking where one voice ends and another begins. A model applied to such a text may recognise the copied passages and mistake their source for the author. Standard evaluation hides the problem: random chunk splits, copied text left in place and uncalibrated scores make attributions look more certain than they are.
+Every author has their unique style, presumably. Stylometry seeks to measure that style by measuring linguistic habits that writers rarely control. Nonetheless, stylometric authorship attribution presents distinct challenges for classical Arabic writing: authors routinely copied their predecessors, reused their own earlier work, abridged and compiled, rarely marking where one voice ends and another begins. A model may recognise copied passages and mistake their source for the author. Standard evaluation hides the problem: random chunk splits, copied text left in place and uncalibrated scores make attributions look more certain than they are.
 
 \emph{Maʿārij al-Quds}, a treatise on the soul attributed to al-Ghazālī, is a sharp instance: its authenticity has been debated for nearly a century, and it reproduces passages both from Ibn Sīnā and from al-Ghazālī's own works. An earlier version of this study \parencite{nur_beyond_2026} found a confident Ghazalian attribution. Auditing it exposed leakage from a chunk-level split, two misattributed corpus records, swapped metadata for two authors named Ibn ʿArabī, and reuse left inside the text being attributed.
 
@@ -11,3 +11,5 @@ We rebuild the analysis around these constraints, taking up DH2027's theme of cr
   \item a reuse-aware scoring of the \emph{Maʿārij} whose negative result is itself informative;
   \item two corrected OpenITI records, reported upstream.
 \end{enumerate}
+
+Given the spread of large language models in attribution, we deliberately use a transparent count-based model: the decisive failures lie in the corpus and task.
